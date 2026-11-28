@@ -1,0 +1,46 @@
+import { Bean, TornEdge } from "./Art";
+
+const heading = "mb-2.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-caramel";
+
+export default function Footer() {
+  return (
+    <footer className="relative bg-ink px-[clamp(16px,4vw,56px)] pt-10 pb-7 text-latte">
+      <TornEdge fill="#1A100A" position="top" />
+      <div
+        aria-hidden="true"
+        className="relative text-center font-display text-[clamp(4.5rem,19vw,18rem)] leading-[0.85] tracking-[0.04em] text-cream"
+      >
+        SRIVATS
+        <Bean tone="roast" className="absolute -top-[8%] right-[8%] w-[clamp(40px,6vw,90px)] rotate-30" />
+      </div>
+      <div className="mt-12 grid grid-cols-3 gap-8 border-t border-cream/15 pt-8 text-[15px] max-md:grid-cols-1">
+        <div>
+          <h3 className={heading}>Srivats</h3>
+          <p>Wellness &amp; Lifestyle. Explore offers, recipes and the community at srivats.life.</p>
+        </div>
+        <div>
+          <h3 className={heading}>Manufactured &amp; marketed by</h3>
+          <address className="not-italic">
+            Vatsalya Super Foods Private Limited
+            <br />
+            Flat No. 104, 1st Floor, Shivam Elegant Apartment,
+            <br />
+            Avas Vikas Colony, Sadar, Agra 282007, Uttar Pradesh, India
+          </address>
+        </div>
+        <div>
+          <h3 className={heading}>Customer care</h3>
+          <p>
+            <a href="tel:+915624021587">056240 21587</a>
+            <br />
+            <a href="mailto:care.vdn@gmail.com">care.vdn@gmail.com</a>
+          </p>
+          <p className="mt-2.5 font-mono text-xs opacity-70">FSSAI Reg. No. 22726578000403</p>
+        </div>
+      </div>
+      <p className="mt-10 font-mono text-xs opacity-60">
+        © 2026 Srivats Wellness &amp; Lifestyle · Images for illustrative purposes only
+      </p>
+    </footer>
+  );
+}
