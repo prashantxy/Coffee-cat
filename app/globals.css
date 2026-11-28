@@ -1,26 +1,102 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Brand tokens → Tailwind utilities (bg-espresso, text-caramel, font-display, ease-out-strong, animate-marquee…) */
+@theme {
+  --color-milk: #fffbf5;
+  --color-cream: #f5ede1;
+  --color-latte: #e7d5bf;
+  --color-caramel: #b8733a;
+  --color-coffee: #6b3e22;
+  --color-espresso: #24160e;
+  --color-ink: #1a100a;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --animate-marquee: marquee 32s linear infinite;
+  --animate-steam: steam 3.6s ease-in-out infinite;
+  --animate-spin-slow: spin 14s linear infinite;
+
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+  @keyframes steam {
+    0% { stroke-dashoffset: 160; opacity: 0; }
+    40% { opacity: 1; }
+    100% { stroke-dashoffset: -160; opacity: 0; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --font-display: var(--font-anton);
+  --font-marker: var(--font-permanent-marker);
+  --font-mono: var(--font-space-mono);
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+}
+
+@layer base {
+  html { background: var(--color-cream); }
+  body {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--color-caramel); outline-offset: 3px; border-radius: 6px; }
+
+  /* Paper grain over everything, like the printed label */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.09;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* Big condensed section headings */
+@utility display-type {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-size: clamp(2.6rem, 7vw, 6.2rem);
+  line-height: 0.95;
+}
+
+/* Handwritten accent words */
+@utility marker {
+  font-family: var(--font-marker);
+  color: var(--color-caramel);
+  text-transform: uppercase;
+}
+
+/* Inline highlight that paints across line breaks (GSAP animates background-size) */
+@utility mark-brush {
+  font-family: var(--font-marker);
+  color: var(--color-espresso);
+  padding: 0 0.18em;
+  border-radius: 0.2em 0.35em 0.25em 0.3em;
+  background: linear-gradient(var(--color-caramel), var(--color-caramel)) left center / 100% 100% no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+@utility strike-brush {
+  color: color-mix(in oklab, var(--color-cream) 55%, var(--color-espresso));
+  background: linear-gradient(transparent 46%, var(--color-caramel) 46% 58%, transparent 58%) left center / 100% 100% no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Zig-zag tear on the receipt's bottom edge */
+@utility receipt-tear {
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 20px 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
 }
