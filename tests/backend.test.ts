@@ -80,6 +80,8 @@ test("create-order input validation", () => {
   for (const pincode of ["28200", "2820071", "abcdef"]) assert.ok(!parse({ pincode }).success, pincode);
   for (const quantity of [0, -1, 1.5, 11, "1"]) assert.ok(!parse({}, quantity).success, String(quantity));
   assert.ok(!parse({ city: "  " }).success);
+  for (const full_name of ["A\u0000B", "A\ud800B"]) assert.ok(!parse({ full_name }).success);
+  assert.ok(parse({ full_name: "आशा 🌿" }).success);
 });
 
 test("tracking links must be https", () => {

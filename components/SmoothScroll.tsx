@@ -9,7 +9,8 @@ export default function SmoothScroll() {
   useEffect(() => {
     if (prefersReducedMotion()) return;
 
-    const lenis = new Lenis({ lerp: 0.09, anchors: { offset: -40 } });
+    // Lenis steps aside while the cart is open, so the page behind it stays still.
+    const lenis = new Lenis({ lerp: 0.09, anchors: { offset: -40 }, prevent: () => document.querySelector("dialog[open]") !== null });
     lenis.on("scroll", ScrollTrigger.update);
 
     const tick = (time: number) => lenis.raf(time * 1000);

@@ -1,13 +1,13 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
-import { btn } from "@/lib/ui";
 import ShaderCanvas from "./ShaderCanvas";
 import AssetImage from "./AssetImage";
 import { JarArt, Marker, Tag } from "./Art";
 
-export default function ShopCta() {
+/** children: the price and add to cart, loaded on the server. */
+export default function ShopCta({ children }: { children: ReactNode }) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -49,14 +49,10 @@ export default function ShopCta() {
             Daily Nourish · Nuts, Seeds &amp; Cereal Powder Mix. A wholesome blend with no
             preservatives. Net weight 250g, 10 serves.
           </p>
-          <div className="flex flex-wrap gap-3">
-            <a href="mailto:care.vdn@gmail.com?subject=Order%20Daily%20Nourish" className={btn.milk}>
-              Order a jar
-            </a>
-            <a href="https://srivats.life" className={btn.ghostMilk}>
-              Visit srivats.life →
-            </a>
-          </div>
+          {children}
+          <a href="https://srivats.life" className="font-mono text-sm underline underline-offset-4">
+            Visit srivats.life →
+          </a>
         </div>
 
         <div className="relative grid place-items-center">

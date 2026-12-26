@@ -8,6 +8,8 @@ export async function POST(request: Request) {
   return handle("contact", async () => {
     await rateLimit(`contact:${clientIp(request)}`, 5, 3600);
     const input = await parseBody(request, contactSchema);
+    // Stops many addresses together from using up the quota that order emails need.
+    await rateLimit("contact:all", 50, 86_400);
     await sendEmail(requireEnv("ADMIN_EMAIL"), contactEmail(input), { replyTo: input.email });
     return Response.json({ success: true });
   });

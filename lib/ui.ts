@@ -16,3 +16,10 @@ export const btn = {
 
 export const linkArrow =
   "group self-start border-b-2 border-caramel pb-[3px] font-mono text-[13px] uppercase tracking-[0.1em] no-underline";
+
+export const input =
+  "min-h-12 w-full rounded-[10px] border-[1.5px] border-espresso/50 bg-milk px-3.5 py-2.5 text-base text-ink placeholder:text-ink/50 focus-visible:border-espresso";
+
+export const card = "rounded-2xl bg-milk p-6 shadow-[0_0_0_1.5px_var(--color-espresso)] max-[520px]:p-4";
+
+export const pageTitle = "font-display text-[clamp(2.2rem,5vw,3.6rem)] leading-none uppercase text-espresso";

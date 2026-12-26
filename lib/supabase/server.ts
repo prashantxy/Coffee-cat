@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { requireEnv } from "../env";
 
 /** Acts as the logged-in user, through their session cookies. */
@@ -26,6 +27,7 @@ export async function createClient() {
 
 /** The verified user, or null. Checks with the auth server rather than trusting the cookie. */
 export async function getUser() {
+  await connection(); // Token checks depend on the current time, so never run them in a prefetch.
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   return data.user;
