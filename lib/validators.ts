@@ -112,3 +112,23 @@ export const adminCouponSchema = z
   .refine((c) => c.discount_type === "fixed" || c.discount_value <= 100, "A percentage cannot be more than 100.");
 
 export const adminCouponUpdateSchema = z.object({ is_active: z.boolean() });
+
+const email = z.string({ error: "Email is required." }).trim().toLowerCase().max(254).pipe(z.email("Enter a valid email address."));
+// 72 bytes is the most that bcrypt, which Supabase uses, takes into account.
+const newPassword = z
+  .string({ error: "Password is required." })
+  .min(8, "Use at least 8 characters.")
+  .refine((value) => Buffer.byteLength(value) <= 72, "That password is too long.");
+
+export const loginSchema = z.object({
+  email,
+  password: z.string({ error: "Password is required." }).min(1, "Password is required.").max(200),
+});
+export const signupSchema = z.object({
+  full_name: text("Full name", 100),
+  email,
+  password: newPassword,
+  next: z.string().max(500).optional(),
+});
+export const forgotPasswordSchema = z.object({ email });
+export const resetPasswordSchema = z.object({ password: newPassword });
