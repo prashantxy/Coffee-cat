@@ -1,8 +1,16 @@
 import { z } from "zod";
 import { MAX_QUANTITY_PER_ITEM } from "./store-config.ts";
 
+/** Control characters and broken Unicode, which Postgres refuses to store. Tabs and newlines are fine. */
+const isCleanText = (value: string) => !/[\p{Cc}\p{Cs}]/u.test(value.replace(/[\t\r\n]/g, ""));
+
 const text = (label: string, max: number) =>
-  z.string({ error: `${label} is required.` }).trim().min(1, `${label} is required.`).max(max, `${label} is too long.`);
+  z
+    .string({ error: `${label} is required.` })
+    .trim()
+    .min(1, `${label} is required.`)
+    .max(max, `${label} is too long.`)
+    .refine(isCleanText, `${label} contains invalid characters.`);
 
 export const itemsSchema = z
   .array(
@@ -27,13 +35,22 @@ export const addressSchema = z.object({
     .trim()
     .regex(/^[6-9]\d{9}$/, "Enter a valid 10 digit Indian mobile number."),
   address_line1: text("Address", 200),
-  address_line2: z.string().trim().max(200, "Address is too long.").optional(),
+  address_line2: z
+    .string()
+    .trim()
+    .max(200, "Address is too long.")
+    .refine(isCleanText, "Address contains invalid characters.")
+    .optional(),
   city: text("City", 100),
   state: text("State", 100),
   pincode: z.string({ error: "Pincode is required." }).trim().regex(/^\d{6}$/, "Enter a valid 6 digit pincode."),
 });
 
-const couponCode = z.string({ error: "Enter a coupon code." }).trim().toUpperCase().max(40, "Invalid coupon code.");
+const couponCode = z
+  .string({ error: "Enter a coupon code." })
+  .trim()
+  .toUpperCase()
+  .regex(/^[A-Z0-9_-]{0,40}$/, "This coupon code is not valid.");
 
 export const couponRequestSchema = z.object({
   code: couponCode.min(1, "Enter a coupon code."),
