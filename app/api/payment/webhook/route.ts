@@ -1,4 +1,4 @@
-import { handle, HttpError } from "@/lib/http";
+import { handle, HttpError, readBody } from "@/lib/http";
 import { completePayment } from "@/lib/orders";
 import { isValidWebhookSignature } from "@/lib/razorpay";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -9,7 +9,7 @@ type WebhookEvent = { event: string; payload: { payment?: { entity: Payment } } 
 /** A database failure returns 500 on purpose, so that Razorpay retries the event. */
 export async function POST(request: Request) {
   return handle("payment/webhook", async () => {
-    const rawBody = await request.text();
+    const rawBody = await readBody(request, 256 * 1024);
     if (!isValidWebhookSignature(rawBody, request.headers.get("x-razorpay-signature") ?? "")) {
       throw new HttpError(400, "Invalid signature.");
     }
