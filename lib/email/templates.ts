@@ -1,3 +1,4 @@
+import { rupees } from "../format.ts";
 import { STORE } from "../store-config.ts";
 import type { Order } from "../types.ts";
 
@@ -5,8 +6,6 @@ export type Email = { subject: string; html: string };
 
 const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (char) => ENTITIES[char]);
-
-const rupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
 
 function layout(heading: string, body: string) {
   return `<!DOCTYPE html>
