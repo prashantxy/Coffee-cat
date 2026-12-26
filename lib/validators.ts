@@ -86,3 +86,29 @@ export const adminOrderUpdateSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("delivered") }),
   z.object({ status: z.literal("cancelled") }),
 ]);
+
+const wholeNumber = (label: string, min: number) =>
+  z.number({ error: `${label} must be a number.` }).int(`${label} must be a whole number.`).min(min, `${label} must be at least ${min}.`).max(1_000_000, `${label} is too large.`);
+
+export const adminProductUpdateSchema = z.object({
+  price: wholeNumber("Price", 1),
+  mrp: wholeNumber("MRP", 0).nullable(),
+  stock_quantity: wholeNumber("Stock", 0),
+  is_active: z.boolean(),
+});
+
+export const adminCouponSchema = z
+  .object({
+    code: couponCode.min(1, "Enter a coupon code."),
+    discount_type: z.enum(["percentage", "fixed"]),
+    discount_value: wholeNumber("Discount", 1),
+    min_order_value: wholeNumber("Minimum order", 0),
+    max_discount: wholeNumber("Maximum discount", 1).nullable(),
+    usage_limit: wholeNumber("Total uses", 1).nullable(),
+    per_user_limit: wholeNumber("Uses per customer", 1).nullable(),
+    first_order_only: z.boolean(),
+    expires_at: z.iso.datetime({ offset: true, error: "Invalid date." }).nullable(),
+  })
+  .refine((c) => c.discount_type === "fixed" || c.discount_value <= 100, "A percentage cannot be more than 100.");
+
+export const adminCouponUpdateSchema = z.object({ is_active: z.boolean() });
