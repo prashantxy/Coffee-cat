@@ -34,7 +34,8 @@
 }
 
 @layer base {
-  html { background: var(--color-cream); }
+  html { background: var(--color-cream); overflow-x: clip; }
+  html:has(dialog[open]) { overflow: hidden; }
   body {
     background: var(--color-cream);
     color: var(--color-ink);
