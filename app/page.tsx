@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import ProductOffer from "@/components/shop/ProductOffer";
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
 import Manifesto from "@/components/Manifesto";
@@ -24,7 +26,11 @@ export default function Home() {
         <Ingredients />
         <Rituals />
         <Nutrition />
-        <ShopCta />
+        <ShopCta>
+          <Suspense fallback={<p role="status" className="min-h-[120px] text-latte">Loading price…</p>}>
+            <ProductOffer />
+          </Suspense>
+        </ShopCta>
       </main>
       <Footer />
     </>
