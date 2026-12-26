@@ -4,9 +4,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Field, FormMessage } from "@/components/shop/Field";
-import { authErrorMessage } from "@/lib/auth-errors";
+import { sendJson } from "@/lib/api-client";
 import { safeRedirect } from "@/lib/redirect";
-import { createClient } from "@/lib/supabase/client";
 import { btn, card } from "@/lib/ui";
 
 type Mode = "login" | "signup" | "forgot" | "reset";
@@ -16,6 +15,13 @@ const COPY: Record<Mode, { submit: string; busy: string }> = {
   signup: { submit: "Create account", busy: "Creating account…" },
   forgot: { submit: "Email me a link", busy: "Sending…" },
   reset: { submit: "Save new password", busy: "Saving…" },
+};
+
+const ENDPOINTS: Record<Mode, string> = {
+  login: "/api/auth/login",
+  signup: "/api/auth/signup",
+  forgot: "/api/auth/forgot-password",
+  reset: "/api/auth/reset-password",
 };
 
 const MIN_PASSWORD = 8;
@@ -39,35 +45,20 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     router.refresh();
   }
 
-  async function run(form: FormData) {
-    const auth = createClient().auth;
-    const email = String(form.get("email") ?? "").trim();
-    const password = String(form.get("password") ?? "");
-    const callback = (path: string) => `${window.location.origin}/auth/callback?next=${encodeURIComponent(path)}`;
+  /** Returns an error message, or null when it worked. */
+  async function run(form: FormData): Promise<string | null> {
+    const fields = Object.fromEntries(form);
+    const result = await sendJson<{ logged_in?: boolean }>(ENDPOINTS[mode], mode === "signup" && next ? { ...fields, next } : fields);
+    if (!result.ok) return result.error;
 
-    if (mode === "login") {
-      const { error } = await auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      goNext();
-    } else if (mode === "signup") {
-      const { data, error } = await auth.signUp({
-        email,
-        password,
-        options: { data: { full_name: String(form.get("full_name")).trim() }, emailRedirectTo: callback(next ?? "/account") },
-      });
-      if (error) throw error;
-      if (data.session) goNext();
-      else setDone(`We sent a link to ${email}. Open it on this device to finish creating your account.`);
+    if (mode === "signup" && !result.data.logged_in) {
+      setDone(`We sent a link to ${fields.email}. Open it on this device to finish creating your account.`);
     } else if (mode === "forgot") {
-      const { error } = await auth.resetPasswordForEmail(email, { redirectTo: callback("/reset-password") });
-      if (error) throw error;
-      setDone(`If ${email} has an account, a reset link is on its way. Open it on this device.`);
+      setDone(`If ${fields.email} has an account, a reset link is on its way. Open it on this device.`);
     } else {
-      const { error } = await auth.updateUser({ password });
-      if (error) throw error;
-      router.replace("/account");
-      router.refresh();
+      goNext();
     }
+    return null;
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -76,12 +67,9 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     const form = new FormData(element);
     setError("");
     setBusy(true);
-    try {
-      await run(form);
-      element.reset(); // Next.js keeps this page in memory, so do not leave the password in it.
-    } catch (cause) {
-      setError(authErrorMessage(cause as { code?: string }));
-    }
+    const failure = await run(form);
+    if (failure) setError(failure);
+    else element.reset(); // Next.js keeps this page in memory, so do not leave the password in it.
     setBusy(false);
   }
 
