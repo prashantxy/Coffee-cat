@@ -3,6 +3,8 @@
 import { useRef } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { btn } from "@/lib/ui";
+import AccountLink from "./shop/AccountLink";
+import CartButton from "./shop/CartButton";
 import ShaderCanvas from "./ShaderCanvas";
 import { Bean, Marker, Tag } from "./Art";
 
@@ -57,24 +59,22 @@ export default function Hero() {
         <a href="#shop" className="font-bold">Shop now →</a>
       </div>
 
-      <nav aria-label="Main" className="relative z-[3] grid grid-cols-[1fr_auto_1fr] items-center px-[clamp(16px,4vw,56px)] py-[18px]">
+      <nav aria-label="Main" className="relative z-[3] grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 px-[clamp(16px,4vw,56px)] py-[18px] max-[520px]:grid-cols-[auto_1fr_auto]">
         <a href="#why" className={`${btn.pill} justify-self-start`}>
-          <span aria-hidden="true">☰</span> Explore
+          <span aria-hidden="true">☰</span> <span className="max-[520px]:sr-only">Explore</span>
         </a>
         <a
           href="#top"
           aria-label="Srivats home"
-          className="grid justify-items-center rounded-full border-[1.5px] border-espresso bg-milk px-[18px] py-2.5 text-espresso no-underline max-[520px]:px-3 max-[520px]:py-2"
+          className="grid justify-items-center justify-self-center rounded-full border-[1.5px] border-espresso bg-milk px-[18px] py-2.5 text-espresso no-underline max-[520px]:px-3 max-[520px]:py-2"
         >
           <span className="-mr-[0.3em] font-display text-[22px] leading-none tracking-[0.3em] max-[520px]:text-[17px]">SRIVATS</span>
-          <span className="text-[10px] tracking-[0.08em]">Wellness &amp; Lifestyle</span>
+          <span className="text-[10px] tracking-[0.08em] whitespace-nowrap">Wellness &amp; Lifestyle</span>
         </a>
-        <a href="#shop" aria-label="Go to shop" className={`${btn.icon} justify-self-end`}>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8Z" />
-            <path d="M9 8V6a3 3 0 0 1 6 0v2" />
-          </svg>
-        </a>
+        <div className="flex gap-2.5 justify-self-end">
+          <AccountLink />
+          <CartButton />
+        </div>
       </nav>
 
       {/* Diagonal latte stripe with a caramel shadow stripe, echoing a coffee bag band */}
