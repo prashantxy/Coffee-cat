@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { cookieOptions } from "@/lib/supabase/cookie-options";
 
 /** Refreshes the Supabase session cookie. Routes still do their own auth checks. */
 export async function proxy(request: NextRequest) {
@@ -10,6 +11,7 @@ export async function proxy(request: NextRequest) {
   if (!url || !key) return response; // Keep the landing page working before setup.
 
   const supabase = createServerClient(url, key, {
+    cookieOptions,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet, headers) {
