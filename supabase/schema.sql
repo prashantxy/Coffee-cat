@@ -116,6 +116,18 @@ create table if not exists public.rate_limits (
   hits integer not null,
   resets_at timestamptz not null
 );
+create index if not exists rate_limits_resets_at_idx on public.rate_limits (resets_at);
+
+-- Users write these two tables directly, so the database enforces the limits.
+alter table public.profiles drop constraint if exists profiles_lengths;
+alter table public.profiles add constraint profiles_lengths check (
+  length(full_name) <= 100 and length(phone) <= 20 and length(avatar_url) <= 500);
+alter table public.addresses drop constraint if exists addresses_format;
+alter table public.addresses add constraint addresses_format check (
+  length(full_name) between 1 and 100 and phone ~ '^[6-9][0-9]{9}$'
+  and length(address_line1) between 1 and 200 and length(address_line2) <= 200
+  and length(city) between 1 and 100 and length(state) between 1 and 100
+  and pincode ~ '^[0-9]{6}$');
 
 -- ---------------------------------------------------------------- triggers
 
@@ -140,10 +152,23 @@ create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
   insert into public.profiles (id, full_name, phone)
-  values (new.id, new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'phone')
+  values (new.id, left(new.raw_user_meta_data ->> 'full_name', 100), left(new.raw_user_meta_data ->> 'phone', 20))
   on conflict (id) do nothing;
   return new;
 end $$;
+
+create or replace function public.limit_addresses()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if (select count(*) from public.addresses where user_id = new.user_id) >= 20 then
+    raise exception 'You can save up to 20 addresses.' using errcode = 'check_violation';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists addresses_limit on public.addresses;
+create trigger addresses_limit before insert on public.addresses
+  for each row execute function public.limit_addresses();
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
@@ -162,7 +187,7 @@ declare
   v_order public.orders;
   v_item record;
   v_stock integer;
-  v_coupon_id uuid;
+  v_coupon public.coupons;
   v_note text := '';
 begin
   select * into v_order from public.orders
@@ -176,6 +201,11 @@ begin
 
   if v_order.status = 'cancelled' then
     v_note := v_note || 'Payment arrived after cancellation. ';
+  end if;
+
+  -- Razorpay orders do not expire, so an old one can be paid at an old price.
+  if v_order.created_at < now() - interval '24 hours' then
+    v_note := v_note || 'Paid over 24 hours after checkout, check the price. ';
   end if;
 
   -- Fixed lock order, so two orders with the same products cannot deadlock.
@@ -199,10 +229,23 @@ begin
 
   if v_order.coupon_code is not null then
     update public.coupons set used_count = used_count + 1
-      where code = v_order.coupon_code returning id into v_coupon_id;
-    if v_coupon_id is not null then
+      where code = v_order.coupon_code returning * into v_coupon;
+    if found then
+      -- Someone can open several unpaid orders with a one-time coupon and then
+      -- pay them all. The money has arrived, so flag it for the admin. The
+      -- update above locks the coupon, so simultaneous payments are counted.
+      if v_coupon.used_count > v_coupon.usage_limit
+        or (v_coupon.per_user_limit is not null and v_coupon.per_user_limit <= (
+          select count(*) from public.coupon_redemptions
+          where coupon_id = v_coupon.id and user_id = v_order.user_id))
+        or (v_coupon.first_order_only and exists (
+          select 1 from public.orders
+          where user_id = v_order.user_id and payment_status in ('paid', 'refunded')))
+      then
+        v_note := v_note || format('COUPON %s used beyond its limit. ', v_coupon.code);
+      end if;
       insert into public.coupon_redemptions (order_id, coupon_id, user_id)
-      values (v_order.id, v_coupon_id, v_order.user_id);
+      values (v_order.id, v_coupon.id, v_order.user_id);
     end if;
   end if;
 
@@ -223,7 +266,12 @@ create or replace function public.check_rate_limit(
 declare
   v_hits integer;
 begin
-  delete from public.rate_limits where resets_at < now() - interval '1 hour';
+  -- Occasional small cleanup. Skipping locked rows avoids stalls and deadlocks.
+  if random() < 0.02 then
+    delete from public.rate_limits where key in (
+      select key from public.rate_limits where resets_at < now()
+      order by resets_at limit 1000 for update skip locked);
+  end if;
   insert into public.rate_limits as r (key, hits, resets_at)
   values (p_key, 1, now() + make_interval(secs => p_window_seconds))
   on conflict (key) do update set
@@ -252,7 +300,13 @@ grant all on public.profiles, public.products, public.orders, public.coupons,
   to service_role;
 
 grant select on public.products to anon, authenticated;
-grant select on public.profiles, public.orders to authenticated;
+grant select on public.profiles to authenticated;
+-- Every column except notes, which holds internal remarks. Because of this,
+-- browser queries must name their columns instead of using select('*').
+grant select (id, order_number, user_id, items, subtotal, discount, shipping, total, status,
+  payment_status, payment_id, razorpay_order_id, shipping_address, coupon_code,
+  tracking_number, tracking_url, courier, created_at, updated_at)
+  on public.orders to authenticated;
 -- Column grant: a user must not be able to set their own role to admin.
 grant update (full_name, phone, avatar_url) on public.profiles to authenticated;
 grant select, insert, update, delete on public.addresses to authenticated;
