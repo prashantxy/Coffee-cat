@@ -1,6 +1,9 @@
+import Link from "next/link";
 import { Bean, TornEdge } from "./Art";
 
 const heading = "mb-2.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-caramel";
+
+const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "");
 
 export default function Footer() {
   return (
@@ -35,6 +38,11 @@ export default function Footer() {
             <br />
             <a href="mailto:care.vdn@gmail.com">care.vdn@gmail.com</a>
           </p>
+          <ul className="mt-2.5 flex flex-wrap gap-x-5">
+            <li><Link href="/contact" className="inline-block py-1.5 underline underline-offset-4">Contact us</Link></li>
+            <li><Link href="/account" className="inline-block py-1.5 underline underline-offset-4">Track an order</Link></li>
+            {whatsapp && <li><a href={`https://wa.me/${whatsapp}`} className="inline-block py-1.5 underline underline-offset-4">WhatsApp</a></li>}
+          </ul>
           <p className="mt-2.5 font-mono text-xs opacity-70">FSSAI Reg. No. 22726578000403</p>
         </div>
       </div>
