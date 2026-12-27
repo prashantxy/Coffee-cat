@@ -96,6 +96,8 @@ export function createStage(host: HTMLElement, still: boolean): Stage {
         if (visible) frame = requestAnimationFrame(loop);
       });
       views.observe(host);
+      // Phones can take the graphics away from a page in the background, then give them back.
+      renderer.domElement.addEventListener("webglcontextrestored", () => draw(true));
       if (!still) window.addEventListener("pointermove", onMove, { passive: true });
       cleanups.push(() => sizes.disconnect(), () => views.disconnect(), () => window.removeEventListener("pointermove", onMove));
     },
