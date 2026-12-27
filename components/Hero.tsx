@@ -5,6 +5,7 @@ import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { btn } from "@/lib/ui";
 import AccountLink from "./shop/AccountLink";
 import CartButton from "./shop/CartButton";
+import Logo from "./Logo";
 import Scene3D from "./Scene3D";
 import { JarArt, Marker, Pulse, Tag } from "./Art";
 
@@ -77,10 +78,9 @@ export default function Hero() {
         <a
           href="#top"
           aria-label="Srivats home"
-          className="grid justify-items-center justify-self-center rounded-full border-[1.5px] border-pine bg-milk px-[18px] py-2.5 text-pine no-underline max-[520px]:px-3 max-[520px]:py-2"
+          className="grid justify-items-center justify-self-center rounded-full border-[1.5px] border-pine bg-milk px-6 py-1.5 no-underline max-[520px]:px-4"
         >
-          <span className="-mr-[0.3em] font-display text-[22px] leading-none tracking-[0.3em] max-[520px]:text-[17px]">SRIVATS</span>
-          <span className="text-[10px] tracking-[0.08em] whitespace-nowrap">Wellness &amp; Lifestyle</span>
+          <Logo />
         </a>
         <div className="flex gap-2.5 justify-self-end">
           <AccountLink />
@@ -135,7 +135,7 @@ export default function Hero() {
             <span>
               per serve · 98.6 kcal
               <br />
-              10 serves in every 250g jar
+              10 serves in 250g · 20 in 500g
             </span>
           </div>
           <p className={`js-fade mt-[18px] font-mono text-xs uppercase tracking-[0.14em] text-teal`}>
