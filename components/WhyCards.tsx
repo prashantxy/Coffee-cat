@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, PINNED, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, PHONE, PINNED, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { linkArrow } from "@/lib/ui";
 import { JarPair, Marker, Pulse, Tag } from "./Art";
 
@@ -82,11 +82,18 @@ export default function WhyCards() {
   const counter = useRef<HTMLSpanElement>(null);
 
   useGSAP(
-    () => gsap.matchMedia().add(PINNED, () => {
+    () => gsap.matchMedia().add({ pinned: PINNED, phone: PHONE }, (context) => {
+      const { pinned, phone } = context.conditions as { pinned: boolean; phone: boolean };
+      if (!pinned) return;
       const cards = gsap.utils.toArray<HTMLElement>(".js-card");
       const total = cards.length;
-      gsap.set(cards, { rotate: (i) => TILTS[i] });
-      gsap.set(cards.slice(1), { xPercent: 120, yPercent: 8, rotate: (i) => TILTS[i + 1] + 10 });
+      // A phone has no room for tilted corners, so there the cards sit straight, in even steps.
+      const tilt = (i: number) => (phone ? 0 : TILTS[i]);
+      // On a phone only three cards show behind the front one. Deeper ones hide exactly behind the third.
+      const depth = (d: number) => (phone ? Math.min(d, 3) : d);
+      const peek = phone ? 10 : 0;
+      gsap.set(cards, { rotate: tilt });
+      gsap.set(cards.slice(1), { xPercent: 120, yPercent: phone ? 0 : 8, rotate: (i) => tilt(i + 1) + (phone ? 5 : 10) });
 
       // Under a finger the cards must keep up, so they follow closely and evenly. A mouse wheel moves in jumps, which need smoothing.
       const touch = window.matchMedia("(pointer: coarse)").matches;
@@ -95,9 +102,13 @@ export default function WhyCards() {
         const at = i * 1.2;
         const behind = cards.slice(0, i + 1);
         // Incoming card sweeps in from the right and settles on its tilt…
-        tl.to(card, { xPercent: 0, yPercent: 0, rotate: TILTS[i + 1] }, at);
+        tl.to(card, { xPercent: 0, yPercent: 0, rotate: tilt(i + 1) }, at);
         // …while the stack behind it is pushed back like papers on a table.
-        tl.to(behind, { scale: (j) => 1 - (i + 1 - j) * 0.05, yPercent: (j) => -(i + 1 - j) * 5 }, at);
+        tl.to(behind, {
+          scale: (j) => 1 - depth(i + 1 - j) * 0.05,
+          yPercent: (j) => -depth(i + 1 - j) * 5,
+          y: (j) => -depth(i + 1 - j) * peek,
+        }, at);
         tl.to(behind.map((c) => c.querySelector(".js-shade")), { opacity: (j) => Math.min(0.5, (i + 1 - j) * 0.16) }, at);
       });
 
@@ -149,12 +160,13 @@ export default function WhyCards() {
           </p>
         </div>
 
-        <ol className="relative mx-auto mt-8 min-h-[min(64vh,520px)] w-[min(1000px,100%)] list-none p-0 max-md:mt-10 max-md:min-h-0 md:max-lg:[@media(min-height:500px)]:max-h-[620px] flat:grid flat:min-h-0 flat:gap-6">
+        {/* On phones all cards share the list's two rows, so the photo and text meet at the same height on each. */}
+        <ol className="relative mx-auto mt-8 min-h-[min(64vh,520px)] w-[min(1000px,100%)] list-none p-0 max-md:mt-10 max-md:min-h-0 phone-stack:grid phone-stack:grid-cols-[minmax(0,1fr)] phone-stack:grid-rows-[minmax(0,1fr)_auto] md:max-lg:[@media(min-height:500px)]:max-h-[620px] flat:grid flat:min-h-0 flat:gap-6">
           {CARDS.map((c, i) => (
             <li
               key={c.chip}
               style={{ zIndex: i + 1 }}
-              className="js-card absolute inset-0 grid origin-bottom grid-cols-[0.9fr_1.1fr] rounded-[28px] bg-cream text-ink shadow-[0_30px_60px_-24px_rgb(0_0_0/0.6)] pointer-coarse:shadow-[0_8px_20px_-8px_rgb(0_0_0/0.5)] will-change-transform max-md:grid-cols-1 max-md:grid-rows-[minmax(0,1fr)_auto] flat:relative flat:inset-auto flat:max-md:grid-rows-[220px_auto]"
+              className="js-card absolute inset-0 phone-stack:relative phone-stack:inset-auto phone-stack:col-start-1 phone-stack:row-span-2 phone-stack:row-start-1 phone-stack:grid-rows-subgrid grid origin-bottom grid-cols-[0.9fr_1.1fr] rounded-[28px] bg-cream text-ink shadow-[0_30px_60px_-24px_rgb(0_0_0/0.6)] pointer-coarse:shadow-[0_8px_20px_-8px_rgb(0_0_0/0.5)] will-change-transform max-md:grid-cols-1 flat:relative flat:inset-auto flat:max-md:grid-rows-[220px_auto]"
             >
               <div className="relative overflow-hidden rounded-l-[28px] bg-teal max-md:rounded-t-[28px] max-md:rounded-b-none">{c.media}</div>
               <div className="flex flex-col gap-[18px] p-[clamp(20px,4vw,48px)] max-md:gap-2.5">
