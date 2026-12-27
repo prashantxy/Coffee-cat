@@ -46,89 +46,6 @@ export function createShadow(radius: number) {
   return new THREE.Mesh(new THREE.PlaneGeometry(radius * 2, radius * 2).rotateX(-Math.PI / 2), material);
 }
 
-function fontFamily(variable: string, fallback: string) {
-  return getComputedStyle(document.documentElement).getPropertyValue(variable).trim() || fallback;
-}
-
-/** The front of the printed label, redrawn from the real jar. The front sits in the middle of the texture. */
-async function labelTexture() {
-  const display = fontFamily("--font-dm-sans", "sans-serif");
-  const hand = fontFamily("--font-permanent-marker", "cursive");
-  await Promise.allSettled([document.fonts.load(`700 40px ${display}`), document.fonts.load(`40px ${hand}`)]);
-
-  const canvas = document.createElement("canvas");
-  canvas.width = 2048;
-  canvas.height = 720;
-  const ctx = canvas.getContext("2d")!;
-  const mid = 1024;
-  const text = (value: string, x: number, y: number, font: string, fill: string) => {
-    ctx.font = font;
-    ctx.fillStyle = fill;
-    ctx.fillText(value, x, y);
-  };
-  const box = (x: number, y: number, w: number, h: number, radii: number | number[], fill: string) => {
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, radii);
-    ctx.fill();
-  };
-  ctx.textAlign = "center";
-
-  ctx.fillStyle = "#1f5f61";
-  ctx.fillRect(0, 0, 2048, 720);
-  ctx.fillStyle = "#2ba3a8";
-  ctx.fillRect(0, 470, 2048, 160);
-  ctx.fillStyle = "#fbf0d6";
-  for (const x of [mid - 270, mid, mid + 270]) {
-    ctx.beginPath();
-    ctx.ellipse(x, 520, 175, 48, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  box(mid - 115, 0, 230, 118, [0, 0, 22, 22], "#ffffff");
-  text("SRIVATS", mid, 62, `700 46px ${display}`, "#1b2a86");
-  text("Wellness & Lifestyle", mid, 94, `700 19px ${display}`, "#222222");
-
-  const claims: [string, string, number][] = [["Trans Fat", "FREE", -230], ["High", "PROTEIN", 0], ["High", "FIBRE", 230]];
-  for (const [top, bottom, x] of claims) {
-    text(top, mid + x, 168, `700 26px ${display}`, "#f4ee7a");
-    text(bottom, mid + x, 200, `700 32px ${display}`, "#f4ee7a");
-  }
-  ctx.fillRect(mid - 116, 144, 2, 60);
-  ctx.fillRect(mid + 114, 144, 2, 60);
-
-  text("DAILY", mid, 290, `72px ${hand}`, "#ffffff");
-  text("NOURISH", mid, 392, `104px ${hand}`, "#ffffff");
-
-  // Terracotta bowl of powder
-  ctx.fillStyle = "#f0c64f";
-  ctx.beginPath();
-  ctx.moveTo(mid - 85, 480);
-  ctx.quadraticCurveTo(mid, 370, mid + 85, 480);
-  ctx.fill();
-  ctx.fillStyle = "#8a3219";
-  ctx.beginPath();
-  ctx.moveTo(mid - 105, 476);
-  ctx.quadraticCurveTo(mid - 80, 540, mid, 540);
-  ctx.quadraticCurveTo(mid + 80, 540, mid + 105, 476);
-  ctx.fill();
-
-  box(mid - 235, 560, 470, 160, [22, 22, 0, 0], "#fbe6a9");
-  box(mid - 235, 560, 470, 82, [22, 22, 0, 0], "#6d2416");
-  text("Nuts, Seeds &", mid, 596, `700 32px ${display}`, "#ffffff");
-  text("Cereal Powder Mix", mid, 630, `700 32px ${display}`, "#ffffff");
-  text("A wholesome blend with no preservatives", mid, 684, `700 22px ${display}`, "#3a1a10");
-
-  // Back of the jar
-  text("Roasted bengal gram · Oats · Almonds", 140, 300, `700 24px ${display}`, "#fbe6a9");
-  text("Roasted bengal gram · Oats · Almonds", 2048 - 140, 300, `700 24px ${display}`, "#fbe6a9");
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
-}
-
 export type Jar = {
   group: THREE.Group;
   lid: THREE.Mesh;
@@ -138,16 +55,30 @@ export type Jar = {
   setLabel: (amount: number) => void;
 };
 
-/** A jar 2.75 units tall with its base at y = 0 and its label facing +z. */
-export async function createJar(): Promise<Jar> {
-  const group = new THREE.Group();
+/** Height of the lid's base when it is closed. */
+export const LID_Y = 2.39;
 
-  const powder = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 2.2, 48), powderMaterial(3, 1.5));
+/** The real jar, 2.75 units tall, with its base at y = 0 and its label facing +z. Sizes are measured from the photo. */
+export async function createJar(): Promise<Jar> {
+  const labelMap = await new THREE.TextureLoader().loadAsync("/assets/jar-label.webp");
+  labelMap.colorSpace = THREE.SRGBColorSpace;
+  labelMap.anisotropy = 8;
+
+  const group = new THREE.Group();
+  const lathe = (points: number[][]) => new THREE.LatheGeometry(points.map(([x, y]) => new THREE.Vector2(x, y)), 96);
+
+  const powder = new THREE.Mesh(
+    lathe([[0, 0], [0.42, 0], [0.54, 0.06], [0.6, 0.18], [0.6, 2.1], [0.55, 2.24], [0, 2.24]]),
+    powderMaterial(3, 1.5),
+  );
+  (powder.material as THREE.Material).side = THREE.DoubleSide;
+  // Map the texture by height. Lathe spaces it per outline point, which would smear it.
+  const { position: at, uv } = powder.geometry.attributes;
+  for (let i = 0; i < at.count; i++) uv.setY(i, at.getY(i) / 2.24);
   group.add(powder);
 
-  const profile = [[0, 0], [0.78, 0], [0.88, 0.09], [0.88, 2.2], [0.8, 2.36], [0.76, 2.4], [0.76, 2.62]];
   const glass = new THREE.Mesh(
-    new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), 64),
+    lathe([[0, 0], [0.43, 0], [0.55, 0.05], [0.615, 0.13], [0.634, 0.24], [0.634, 2.2], [0.61, 2.31], [0.55, 2.38], [0.53, 2.42], [0.53, 2.68]]),
     new THREE.MeshPhysicalMaterial({
       color: "#ffffff", transparent: true, opacity: 0.2, roughness: 0.06, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false,
     }),
@@ -156,20 +87,24 @@ export async function createJar(): Promise<Jar> {
   group.add(glass);
 
   const SEGMENTS = 96;
-  const labelGeometry = new THREE.CylinderGeometry(0.895, 0.895, 1.62, SEGMENTS, 1, true);
-  const label = new THREE.Mesh(
-    labelGeometry,
-    new THREE.MeshStandardMaterial({ map: await labelTexture(), roughness: 0.5, side: THREE.DoubleSide }),
-  );
-  label.position.y = 1.12;
+  const labelGeometry = new THREE.CylinderGeometry(0.642, 0.642, 1.776, SEGMENTS, 1, true);
+  const label = new THREE.Mesh(labelGeometry, new THREE.MeshStandardMaterial({ map: labelMap, roughness: 0.5, side: THREE.DoubleSide }));
+  label.position.y = 1.285;
   label.rotation.y = Math.PI; // Texture centre to the front.
   group.add(label);
 
+  // Clear lid with raised rings.
   const lid = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.86, 0.86, 0.36, 64),
-    new THREE.MeshPhysicalMaterial({ color: "#f4f6f2", roughness: 0.25, clearcoat: 0.8 }),
+    lathe([
+      [0.6, 0], [0.6, 0.05], [0.58, 0.06], [0.58, 0.1], [0.597, 0.115], [0.597, 0.135], [0.58, 0.15], [0.58, 0.17],
+      [0.597, 0.185], [0.597, 0.205], [0.58, 0.22], [0.58, 0.31], [0.56, 0.35], [0.52, 0.36], [0, 0.36],
+    ]),
+    new THREE.MeshPhysicalMaterial({
+      color: "#dbe6e8", transparent: true, opacity: 0.5, roughness: 0.12, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false,
+    }),
   );
-  lid.position.y = 2.57;
+  lid.position.y = LID_Y;
+  lid.renderOrder = 3;
   group.add(lid);
 
   return {
@@ -178,7 +113,7 @@ export async function createJar(): Promise<Jar> {
     setFill(amount) {
       powder.visible = amount > 0.005;
       powder.scale.y = Math.max(amount, 0.001);
-      powder.position.y = 0.04 + 1.1 * powder.scale.y;
+      powder.position.y = 0.03;
     },
     setLabel(amount) {
       label.visible = amount > 0;

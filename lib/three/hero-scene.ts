@@ -36,14 +36,14 @@ export async function mountHeroScene(host: HTMLElement, state: HeroState, still:
         const { intro, scroll } = state;
         pivot.rotation.set(0.1 - stage.pointer.y * 0.12 + scroll * 0.35, (1 - intro) * -3 + stage.pointer.x * 0.45 + scroll * Math.PI * 2, scroll * -0.25);
         pivot.position.y = Math.sin(time * 0.9) * 0.05;
-        pivot.scale.setScalar(0.7 + 0.3 * intro);
+        pivot.scale.setScalar(0.9 + 0.38 * intro);
         paths.forEach((path, i) => {
           // Grains circle the jar, then spin outward and rain down as the page scrolls.
           const angle = path.angle + time * path.speed + scroll * 3;
           const radius = path.radius * intro * (1 + scroll * 0.9);
           // Grains passing in front of the jar swing over or under it, so the label stays readable.
           const inFront = THREE.MathUtils.smoothstep(Math.sin(angle) - Math.abs(Math.cos(angle)) * 0.6, -0.35, 0.3);
-          const away = Math.sign(path.height) * Math.max(Math.abs(path.height), 1.75);
+          const away = Math.sign(path.height) * Math.max(Math.abs(path.height), 1.95);
           const height = THREE.MathUtils.lerp(path.height, away, inFront);
           position.set(
             Math.cos(angle) * radius,

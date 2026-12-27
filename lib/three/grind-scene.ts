@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createGrains, createJar, createMortar, createShadow, POWDER } from "./models";
+import { createGrains, createJar, createMortar, createShadow, LID_Y, POWDER } from "./models";
 import { createStage, seeded } from "./stage";
 
 /** Every value runs from 0 to 1. GSAP scrubs them with the scroll and the scene reads them. */
@@ -43,7 +43,7 @@ export async function mountGrindScene(host: HTMLElement, anchor: HTMLElement, st
     );
     platform.position.y = FLOOR;
     const mortarShadow = createShadow(1.25);
-    const jarShadow = createShadow(1.3);
+    const jarShadow = createShadow(1);
     mortarShadow.position.y = jarShadow.position.y = FLOOR + 0.01;
     world.add(platform, mortarShadow, jarShadow);
 
@@ -118,14 +118,14 @@ export async function mountGrindScene(host: HTMLElement, anchor: HTMLElement, st
         mound.scale.set(0.55 + 0.42 * heap, heap * 1.1, 0.55 + 0.42 * heap);
         mound.position.y = 0.72 + 0.4 * heap;
 
-        const size = lerp(0.78, 1.12, s.exit) * Math.max(s.jar, 0.001);
+        const size = lerp(0.85, 1.25, s.exit) * Math.max(s.jar, 0.001);
         jar.group.visible = s.jar > 0;
         jar.group.position.set(lerp(0.62, 0, s.exit), FLOOR + 0.04, 0); // Just clear of its shadow.
         jar.group.scale.setScalar(size);
         jar.group.rotation.y = (1 - s.finish) * -Math.PI * 1.6;
         jar.setFill(s.pour * 0.97);
         jar.setLabel(s.finish);
-        jar.lid.position.y = lerp(5, 2.57, clamp(s.finish * 1.6 - 0.6, 0, 1));
+        jar.lid.position.y = lerp(5, LID_Y, clamp(s.finish * 1.6 - 0.6, 0, 1));
         jar.lid.visible = s.finish > 0.38;
 
         mortarShadow.material.opacity = 1 - clamp(s.tip * 3, 0, 1);
