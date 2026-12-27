@@ -1,20 +1,20 @@
 import Link from "next/link";
-import { Bean, TornEdge } from "./Art";
+import { Pulse, TornEdge } from "./Art";
 
-const heading = "mb-2.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-caramel";
+const heading = "mb-2.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-turmeric";
 
 const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "");
 
 export default function Footer() {
   return (
-    <footer className="relative bg-ink px-[clamp(16px,4vw,56px)] pt-10 pb-7 text-latte">
-      <TornEdge fill="#1A100A" position="top" />
+    <footer className="relative bg-ink px-[clamp(16px,4vw,56px)] pt-10 pb-7 text-butter">
+      <TornEdge fill="#0b2526" position="top" />
       <div
         aria-hidden="true"
         className="relative text-center font-display text-[clamp(4.5rem,19vw,18rem)] leading-[0.85] tracking-[0.04em] text-cream"
       >
         SRIVATS
-        <Bean tone="roast" className="absolute -top-[8%] right-[8%] w-[clamp(40px,6vw,90px)] rotate-30" />
+        <Pulse kind="split" className="absolute -top-[8%] right-[8%] w-[clamp(40px,6vw,90px)] rotate-30" />
       </div>
       <div className="mt-12 grid grid-cols-3 gap-8 border-t border-cream/15 pt-8 text-[15px] max-md:grid-cols-1">
         <div>
