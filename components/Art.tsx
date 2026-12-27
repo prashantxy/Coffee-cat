@@ -62,7 +62,7 @@ export function TornEdge({ fill, position }: { fill: string; position: "top" | "
 export function Tag({ children, tone = "maroon" }: { children: ReactNode; tone?: "maroon" | "milk" }) {
   return (
     <span
-      className={`inline-block px-3.5 py-[5px] font-mono text-xs uppercase tracking-[0.14em] ${
+      className={`inline-block whitespace-nowrap px-3.5 py-[5px] font-mono text-xs uppercase tracking-[0.14em] ${
         tone === "maroon"
           ? "-rotate-[1.5deg] rounded-[4px_10px_6px_12px] bg-maroon text-milk"
           : "rounded bg-butter text-pine"
@@ -91,8 +91,8 @@ export function JarArt({ size = "500", className = "" }: { size?: "250" | "500";
 export function JarPair({ className = "" }: { className?: string }) {
   return (
     <div className={`flex items-end justify-center gap-[5%] ${className}`}>
-      <JarArt size="500" className="h-full w-auto" />
-      <JarArt size="250" className="h-[80%] w-auto" />
+      <JarArt size="500" className="h-full w-auto min-w-0 object-bottom" />
+      <JarArt size="250" className="h-[80%] w-auto min-w-0 object-bottom" />
     </div>
   );
 }
