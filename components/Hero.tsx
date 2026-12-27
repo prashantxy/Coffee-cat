@@ -68,17 +68,17 @@ export default function Hero() {
     <header ref={root} className="relative isolate min-h-svh overflow-hidden bg-cream">
       <div className="relative z-[3] flex flex-wrap justify-center gap-3.5 bg-maroon px-[clamp(16px,4vw,56px)] py-2 font-mono text-xs uppercase tracking-[0.12em] text-milk">
         <span>Get 5% off your first jar of Daily Nourish.</span>
-        <a href="#shop" className="font-bold">Shop now →</a>
+        <a href="#shop" className="-my-2 py-2 font-bold">Shop now →</a>
       </div>
 
-      <nav aria-label="Main" className="relative z-[3] mx-auto grid w-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-x-3 px-[clamp(16px,4vw,56px)] py-[18px] max-[520px]:grid-cols-[auto_1fr_auto]">
+      <nav aria-label="Main" className="relative z-[3] mx-auto grid w-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-x-3 max-[360px]:gap-x-2 px-[clamp(16px,4vw,56px)] py-[18px] max-[520px]:grid-cols-[auto_1fr_auto]">
         <a href="#why" className={`${btn.pill} justify-self-start`}>
           <span aria-hidden="true">☰</span> <span className="max-[520px]:sr-only">Explore</span>
         </a>
         <a
           href="#top"
           aria-label="Srivats home"
-          className="grid justify-items-center justify-self-center rounded-full border-[1.5px] border-pine bg-milk px-6 py-1.5 no-underline max-[520px]:px-4"
+          className="grid justify-items-center justify-self-center rounded-full border-[1.5px] border-pine bg-milk px-6 py-1.5 no-underline max-[520px]:px-4 max-[360px]:px-2.5"
         >
           <Logo />
         </a>
@@ -98,7 +98,7 @@ export default function Hero() {
         <span
           key={i}
           data-speed={b.speed}
-          className="js-pulse pointer-events-none absolute z-[1] block drop-shadow-[0_6px_8px_rgb(11_37_38/0.25)]"
+          className="js-pulse will-change-transform pointer-events-none absolute z-[1] block drop-shadow-[0_6px_8px_rgb(11_37_38/0.25)]"
           style={{ left: b.x, top: b.y, width: b.s, rotate: `${b.r}deg` }}
         >
           <Pulse kind={b.kind} className="block h-auto w-full" />
@@ -110,7 +110,7 @@ export default function Hero() {
         className="relative z-[2] mx-auto grid max-w-[1440px] grid-cols-[1.05fr_1fr] items-center gap-[clamp(24px,4vw,64px)] px-[clamp(16px,4vw,56px)] pt-[clamp(16px,4vh,48px)] pb-20 max-md:grid-cols-1"
       >
         <div>
-          <div className="js-fade mb-[22px] flex gap-2">
+          <div className="js-fade mb-[22px] flex flex-wrap gap-2">
             <Tag tone="milk">High protein</Tag>
             <Tag tone="milk">No preservatives</Tag>
           </div>
