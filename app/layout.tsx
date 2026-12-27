@@ -31,11 +31,11 @@ const sans = DM_Sans({
 export const metadata: Metadata = {
   title: "Daily Nourish by Srivats | Nuts, Seeds & Cereal Powder Mix",
   description:
-    "Dadi's wholesome blend of nuts, seeds and cereals. High protein, high fibre, zero trans fat, no preservatives. Stir it into your daily cup.",
+    "Dadi's wholesome blend of nuts, seeds and cereals. High protein, high fibre, zero trans fat, no preservatives. Stir it into your daily glass of milk.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#24160E",
+  themeColor: "#123f41",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
