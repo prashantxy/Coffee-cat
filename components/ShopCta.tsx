@@ -49,7 +49,8 @@ export default function ShopCta({ children }: { children: ReactNode }) {
             Daily Nourish · Nuts, Seeds &amp; Cereal Powder Mix. A wholesome blend with no
             preservatives. Net weight 250g, 10 serves.
           </p>
-          {children}
+          {/* GSAP animates this wrapper, because the price inside streams in and hydrates later. */}
+          <div>{children}</div>
           <a href="https://srivats.life" className="font-mono text-sm underline underline-offset-4">
             Visit srivats.life →
           </a>
