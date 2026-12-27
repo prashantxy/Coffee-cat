@@ -58,7 +58,7 @@ export default function Nutrition() {
           The <Marker>honest</Marker> numbers.
         </h2>
         <p className="max-w-[44ch]">
-          Approximate values. One serve is 25g and every jar holds 10 serves. %RDA is per serve,
+          Approximate values. One serve is 25g: 10 serves in the 250g jar, 20 in the 500g jar. %RDA is per serve,
           based on a 2,000 kcal/day diet as per FSSAI.
         </p>
       </div>
@@ -66,7 +66,7 @@ export default function Nutrition() {
       <div className="js-receipt receipt-tear rotate-[1.5deg] bg-milk px-7 pt-7 pb-8 font-mono text-sm shadow-[0_24px_50px_-24px_rgb(11_37_38/0.5)] max-[520px]:px-4 max-[520px]:text-xs">
         <div className={`${dashed} border-b-2 border-dashed pb-3 font-bold tracking-[0.1em]`}>
           <span>DAILY NOURISH</span>
-          <span>NET WT 250g</span>
+          <span>250g / 500g</span>
         </div>
         <table className="w-full border-collapse tabular-nums">
           <thead>
