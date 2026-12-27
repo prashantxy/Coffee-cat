@@ -7,7 +7,7 @@ import type { Product } from "@/lib/types";
 
 async function Products() {
   await requireAdminPage("/admin/products");
-  const { data, error } = await createAdminClient().from("products").select("*").order("created_at");
+  const { data, error } = await createAdminClient().from("products").select("*").order("price");
   if (error) throw error;
   return <div className="grid gap-5">{(data as Product[]).map((product) => <ProductForm key={product.id} product={product} />)}</div>;
 }

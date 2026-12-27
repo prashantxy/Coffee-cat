@@ -18,7 +18,7 @@ async function loadProducts(): Promise<Product[]> {
     .from("products")
     .select("id, name, slug, price, mrp, size, image_url, in_stock, stock_quantity, is_active")
     .eq("is_active", true)
-    .order("created_at");
+    .order("price");
   if (error) throw new Error(error.message);
   return data;
 }
