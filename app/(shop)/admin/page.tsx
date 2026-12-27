@@ -26,7 +26,7 @@ async function Orders({ searchParams }: Pick<PageProps<"/admin">, "searchParams"
 
   return (
     <>
-      <Link href={showUnpaid ? "/admin" : "/admin?show=all"} className="justify-self-start text-sm underline underline-offset-4">
+      <Link href={showUnpaid ? "/admin" : "/admin?show=all"} className="justify-self-start py-2 text-sm underline underline-offset-4">
         {showUnpaid ? "Show paid orders only" : "Include unpaid orders"}
       </Link>
       {orders.length === 0 && <p>No orders here yet.</p>}

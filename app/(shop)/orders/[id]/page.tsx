@@ -71,8 +71,8 @@ async function OrderDetails({ params, searchParams }: PageProps<"/orders/[id]">)
         </section>
       </div>
       <p className="text-sm">
-        Need help? Email <a className="underline" href={`mailto:${STORE.supportEmail}?subject=Order%20${order.order_number}`}>{STORE.supportEmail}</a>.{" "}
-        <Link href="/account" className="underline">See all your orders</Link>
+        Need help? Email <a className="inline-block py-2 underline" href={`mailto:${STORE.supportEmail}?subject=Order%20${order.order_number}`}>{STORE.supportEmail}</a>.{" "}
+        <Link href="/account" className="inline-block py-2 underline">See all your orders</Link>
       </p>
     </>
   );
