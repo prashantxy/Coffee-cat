@@ -93,9 +93,11 @@ const wholeNumber = (label: string, min: number) =>
 export const adminProductUpdateSchema = z.object({
   price: wholeNumber("Price", 1),
   mrp: wholeNumber("MRP", 0).nullable(),
-  stock_quantity: wholeNumber("Stock", 0),
+  // Sent only when the admin changed the stock, with the number they changed it from.
+  stock_quantity: wholeNumber("Stock", 0).optional(),
+  stock_was: wholeNumber("Stock", 0).optional(),
   is_active: z.boolean(),
-});
+}).refine((p) => (p.stock_quantity === undefined) === (p.stock_was === undefined), "Reload the page and try again.");
 
 export const adminCouponSchema = z
   .object({

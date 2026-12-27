@@ -1,6 +1,6 @@
 "use client";
 
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Field, FormMessage } from "@/components/shop/Field";
 import type { Product } from "@/lib/types";
 import { btn, card } from "@/lib/ui";
@@ -9,15 +9,19 @@ import { useSave } from "./useSave";
 export default function ProductForm({ product }: { product: Product }) {
   const { save, busy, error, saved } = useSave();
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const [knownStock, setKnownStock] = useState(product.stock_quantity);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    save(`/api/admin/products/${product.id}`, {
+    const stock = Number(form.get("stock_quantity"));
+    const ok = await save(`/api/admin/products/${product.id}`, {
       price: Number(form.get("price")),
       mrp: form.get("mrp") ? Number(form.get("mrp")) : null,
-      stock_quantity: Number(form.get("stock_quantity")),
+      ...(stock !== knownStock && { stock_quantity: stock, stock_was: knownStock }),
       is_active: form.has("is_active"),
     });
+    if (ok) setKnownStock(stock);
   }
 
   return (
