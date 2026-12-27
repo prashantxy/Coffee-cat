@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { cookieOptions } from "@/lib/supabase/cookie-options";
+import { fetchWithTimeout } from "@/lib/supabase/fetch";
 
 /** Refreshes the Supabase session cookie. Routes still do their own auth checks. */
 export async function proxy(request: NextRequest) {
@@ -12,6 +13,7 @@ export async function proxy(request: NextRequest) {
 
   const supabase = createServerClient(url, key, {
     cookieOptions,
+    global: { fetch: fetchWithTimeout(4_000) },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet, headers) {

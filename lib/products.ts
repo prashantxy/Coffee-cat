@@ -18,7 +18,8 @@ async function loadProducts(): Promise<Product[]> {
     .from("products")
     .select("id, name, slug, price, mrp, size, image_url, in_stock, stock_quantity, is_active")
     .eq("is_active", true)
-    .order("price");
+    .order("price")
+    .abortSignal(AbortSignal.timeout(4_000)); // Without this, one stuck request blocks the shop for everyone.
   if (error) throw new Error(error.message);
   return data;
 }
