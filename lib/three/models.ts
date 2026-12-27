@@ -4,19 +4,18 @@ import { seeded } from "./stage";
 
 export const POWDER = "#e9c987";
 
-/** Speckled flour, like the blend seen through the jar. */
-function powderTexture() {
+/** A fine, even speckle. `tones` go from most to least common. */
+function speckleTexture(base: string, tones: string[], maxSize: number) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 512;
   const ctx = canvas.getContext("2d")!;
   const random = seeded(7);
-  ctx.fillStyle = "#eccf94";
+  ctx.fillStyle = base;
   ctx.fillRect(0, 0, 512, 512);
-  const tones = ["#f8e5b8", "#d9b571", "#f3dba6", "#8a6532", "#4a3318"];
   for (let i = 0; i < 9000; i++) {
-    const tone = random();
-    ctx.fillStyle = tones[tone > 0.97 ? 4 : tone > 0.93 ? 3 : Math.floor(random() * 3)];
-    const size = 1 + random() * 3;
+    const pick = random();
+    ctx.fillStyle = tones[pick > 0.97 ? 4 : pick > 0.93 ? 3 : Math.floor(random() * 3)];
+    const size = 1 + random() * maxSize;
     ctx.fillRect(random() * 512, random() * 512, size, size);
   }
   const texture = new THREE.CanvasTexture(canvas);
@@ -25,10 +24,26 @@ function powderTexture() {
   return texture;
 }
 
+/** Flour with dark flecks, like the blend seen through the jar. */
 export function powderMaterial(repeatX = 1, repeatY = 1) {
-  const map = powderTexture();
+  const map = speckleTexture("#eccf94", ["#f8e5b8", "#d9b571", "#f3dba6", "#8a6532", "#4a3318"], 3);
   map.repeat.set(repeatX, repeatY);
   return new THREE.MeshStandardMaterial({ map, roughness: 1, envMapIntensity: 0.6 });
+}
+
+/** Soft round shadow that sits on the platform under an object. */
+export function createShadow(radius: number) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gradient.addColorStop(0, "rgba(58,40,20,0.75)");
+  gradient.addColorStop(0.55, "rgba(58,40,20,0.5)");
+  gradient.addColorStop(1, "rgba(58,40,20,0)");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 256, 256);
+  const material = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false });
+  return new THREE.Mesh(new THREE.PlaneGeometry(radius * 2, radius * 2).rotateX(-Math.PI / 2), material);
 }
 
 function fontFamily(variable: string, fallback: string) {
@@ -174,12 +189,20 @@ export async function createJar(): Promise<Jar> {
 
 /** Stone mortar with its base at y = 0 and its rim at y = 1.35. */
 export function createMortar() {
-  const stone = new THREE.MeshStandardMaterial({ color: "#8d9290", roughness: 0.92, flatShading: false });
+  const map = speckleTexture("#a3a5a0", ["#b4b6b0", "#979a95", "#acaea8", "#7f827e", "#6c6f6c"], 2);
+  map.repeat.set(4, 2);
+  const stone = new THREE.MeshStandardMaterial({ map, roughness: 0.88, envMapIntensity: 0.7 });
+  const curve = (points: number[][], steps: number) =>
+    new THREE.SplineCurve(points.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(steps);
+  // Foot, waist and bowl flow into each other; the rim stays crisp.
   const outline = [
-    [0, 0], [0.78, 0], [0.8, 0.14], [0.5, 0.3], [0.52, 0.4], [0.95, 0.72], [1.12, 1.35], [0.98, 1.35], [0.84, 0.86], [0.5, 0.6], [0, 0.55],
+    new THREE.Vector2(0, 0),
+    ...curve([[0.68, 0], [0.76, 0.05], [0.72, 0.16], [0.52, 0.3], [0.56, 0.44], [0.84, 0.68], [1.02, 1], [1.1, 1.3]], 48),
+    ...curve([[1.1, 1.3], [1.05, 1.36], [0.98, 1.31]], 8),
+    ...curve([[0.98, 1.31], [0.9, 1], [0.7, 0.74], [0.38, 0.6], [0, 0.56]], 28),
   ];
   const group = new THREE.Group();
-  group.add(new THREE.Mesh(new THREE.LatheGeometry(outline.map(([x, y]) => new THREE.Vector2(x, y)), 56), stone));
+  group.add(new THREE.Mesh(new THREE.LatheGeometry(outline, 96), stone));
 
   const mound = new THREE.Mesh(
     new THREE.LatheGeometry([[0.9, 0], [0.62, 0.14], [0.32, 0.34], [0.1, 0.46], [0, 0.48]].map(([x, y]) => new THREE.Vector2(x, y)), 40),
