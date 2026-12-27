@@ -29,7 +29,7 @@ async function Account() {
         <ul className="grid gap-4">
           {orders.map((order) => (
             <li key={order.id}>
-              <Link href={`/orders/${order.id}`} className={`${card} flex flex-wrap items-center justify-between gap-x-8 gap-y-2 no-underline transition-colors hover:bg-latte`}>
+              <Link href={`/orders/${order.id}`} className={`${card} flex flex-wrap items-center justify-between gap-x-8 gap-y-2 no-underline transition-colors hover:bg-butter`}>
                 <span>
                   <strong className="font-mono">{order.order_number}</strong>
                   <span className="block text-sm text-ink/70">{formatDate(order.created_at)}</span>

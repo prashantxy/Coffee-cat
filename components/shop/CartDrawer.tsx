@@ -30,7 +30,7 @@ export default function CartDrawer() {
       className="m-0 ml-auto h-dvh max-h-none w-full max-w-[440px] translate-x-full bg-cream text-ink transition-[translate,display,overlay] duration-300 ease-out-strong transition-discrete backdrop:bg-ink/60 open:translate-x-0 motion-reduce:transition-none starting:open:translate-x-full"
     >
       <div className="flex h-full flex-col">
-        <div className="flex items-center justify-between border-b-[1.5px] border-espresso px-5 py-4">
+        <div className="flex items-center justify-between border-b-[1.5px] border-pine px-5 py-4">
           <h2 id="cart-title" className="font-display text-3xl uppercase">Your cart</h2>
           <button type="button" onClick={close} aria-label="Close cart" className={`${btn.icon} cursor-pointer`}>✕</button>
         </div>
@@ -42,7 +42,7 @@ export default function CartDrawer() {
           </div>
         ) : (
           <>
-            <ul className="flex-1 divide-y divide-espresso/20 overflow-y-auto overscroll-contain px-5">
+            <ul className="flex-1 divide-y divide-pine/20 overflow-y-auto overscroll-contain px-5">
               {items.map(({ product, quantity }) => (
                 <li key={product.id} className="flex gap-4 py-5">
                   <div className="grid w-16 shrink-0 place-items-center">
@@ -76,7 +76,7 @@ export default function CartDrawer() {
                 </li>
               ))}
             </ul>
-            <div className="grid gap-3 border-t-[1.5px] border-espresso p-5">
+            <div className="grid gap-3 border-t-[1.5px] border-pine p-5">
               <p className="flex justify-between text-lg font-bold">
                 <span>Subtotal</span>
                 <span className="tabular-nums">{rupees(subtotal)}</span>

@@ -17,8 +17,8 @@ const ROWS: [string, number, number, string, string?][] = [
   ["Calcium", 87, 21.75, "2.18", "mg"],
 ];
 
-const cell = "border-b border-dotted border-espresso/35 px-1 py-2 text-right";
-const dashed = "flex justify-between border-espresso";
+const cell = "border-b border-dotted border-pine/35 px-1 py-2 text-right";
+const dashed = "flex justify-between border-pine";
 
 export default function Nutrition() {
   const root = useRef<HTMLElement>(null);
@@ -54,7 +54,7 @@ export default function Nutrition() {
     >
       <div className="grid justify-items-start gap-5">
         <Tag>Nutritional information</Tag>
-        <h2 id="nutri-title" className="display-type text-espresso">
+        <h2 id="nutri-title" className="display-type text-pine">
           The <Marker>honest</Marker> numbers.
         </h2>
         <p className="max-w-[44ch]">
@@ -63,14 +63,14 @@ export default function Nutrition() {
         </p>
       </div>
 
-      <div className="js-receipt receipt-tear rotate-[1.5deg] bg-milk px-7 pt-7 pb-8 font-mono text-sm shadow-[0_24px_50px_-24px_rgb(36_22_14/0.5)] max-[520px]:px-4 max-[520px]:text-xs">
+      <div className="js-receipt receipt-tear rotate-[1.5deg] bg-milk px-7 pt-7 pb-8 font-mono text-sm shadow-[0_24px_50px_-24px_rgb(11_37_38/0.5)] max-[520px]:px-4 max-[520px]:text-xs">
         <div className={`${dashed} border-b-2 border-dashed pb-3 font-bold tracking-[0.1em]`}>
           <span>DAILY NOURISH</span>
           <span>NET WT 250g</span>
         </div>
         <table className="w-full border-collapse tabular-nums">
           <thead>
-            <tr className="text-[11px] uppercase tracking-[0.08em] text-coffee">
+            <tr className="text-[11px] uppercase tracking-[0.08em] text-teal">
               <th scope="col" className={`${cell} text-left`}>Nutrient</th>
               <th scope="col" className={cell}>per 100g</th>
               <th scope="col" className={cell}>per serve</th>

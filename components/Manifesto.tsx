@@ -37,7 +37,7 @@ export default function Manifesto() {
       aria-label="Our story"
       className="mx-auto max-w-[1280px] px-[clamp(16px,4vw,56px)] pt-[clamp(80px,14vh,160px)] pb-[clamp(60px,10vh,120px)] text-center"
     >
-      <p className="mb-7 font-mono text-[13px] uppercase tracking-[0.18em] text-caramel">A recipe from our Dadi</p>
+      <p className="mb-7 font-mono text-[13px] uppercase tracking-[0.18em] text-turmeric">A recipe from our Dadi</p>
       <p className="font-display text-[clamp(2rem,4.6vw,4.4rem)] leading-[1.12] tracking-[0.01em] uppercase [text-wrap:balance]">
         {COPY.map((chunk, ci) => {
           const words = chunk.text.split(" ").map((w, wi) => (

@@ -4,9 +4,9 @@ import CartButton from "./CartButton";
 
 export default function SiteHeader() {
   return (
-    <header className="border-b-[1.5px] border-espresso bg-cream">
+    <header className="border-b-[1.5px] border-pine bg-cream">
       <nav aria-label="Main" className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-[clamp(16px,4vw,56px)] py-4">
-        <Link href="/" aria-label="Srivats home" className="-mr-[0.3em] font-display text-[22px] tracking-[0.3em] text-espresso no-underline">
+        <Link href="/" aria-label="Srivats home" className="-mr-[0.3em] font-display text-[22px] tracking-[0.3em] text-pine no-underline">
           SRIVATS
         </Link>
         <div className="flex items-center gap-3">

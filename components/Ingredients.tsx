@@ -60,7 +60,7 @@ export default function Ingredients() {
     >
       <div className="grid justify-items-start gap-5">
         <Tag>Ingredients</Tag>
-        <h2 id="ing-title" className="display-type text-espresso">
+        <h2 id="ing-title" className="display-type text-pine">
           What&apos;s <Marker>in the jar.</Marker>
         </h2>
         <p className="max-w-[44ch]">
@@ -70,29 +70,29 @@ export default function Ingredients() {
         <div
           role="img"
           aria-label="Roasted bengal gram 22%, oats 9%, nuts, seeds and spices 69%"
-          className="js-bar flex h-[46px] w-full overflow-hidden rounded-xl font-mono text-[11px] uppercase tracking-[0.06em] shadow-[0_0_0_1.5px_var(--color-espresso)]"
+          className="js-bar flex h-[46px] w-full overflow-hidden rounded-xl font-mono text-[11px] uppercase tracking-[0.06em] shadow-[0_0_0_1.5px_var(--color-pine)]"
         >
-          <span className={`${seg} basis-[22%] bg-espresso text-milk`}>Gram 22%</span>
-          <span className={`${seg} basis-[9%] bg-caramel text-milk`}>Oats</span>
-          <span className={`${seg} basis-[69%] bg-latte`}>Nuts, seeds &amp; spices</span>
+          <span className={`${seg} basis-[22%] bg-pine text-milk`}>Gram 22%</span>
+          <span className={`${seg} basis-[9%] bg-maroon text-milk`}>Oats</span>
+          <span className={`${seg} basis-[69%] bg-butter`}>Nuts, seeds &amp; spices</span>
         </div>
       </div>
 
-      <ul className="js-jar m-0 flex min-h-[420px] list-none flex-wrap content-end gap-2.5 rounded-[40px_40px_56px_56px] bg-[linear-gradient(180deg,transparent,color-mix(in_oklab,var(--color-latte)_70%,transparent))] px-7 py-9 shadow-[inset_0_0_0_2px_rgb(36_22_14/0.25)]">
+      <ul className="js-jar m-0 flex min-h-[420px] list-none flex-wrap content-end gap-2.5 rounded-[40px_40px_56px_56px] bg-[linear-gradient(180deg,transparent,color-mix(in_oklab,var(--color-butter)_70%,transparent))] px-7 py-9 shadow-[inset_0_0_0_2px_rgb(11_37_38/0.25)]">
         {INGREDIENTS.map((it) => (
           <li
             key={it.name}
-            className={`js-chip inline-flex items-center gap-2.5 rounded-full px-[18px] py-2.5 text-[15px] font-semibold shadow-[0_0_0_1.5px_var(--color-espresso),2px_3px_0_1.5px_var(--color-espresso)] ${
-              it.spice ? "bg-caramel text-milk" : "bg-milk"
+            className={`js-chip inline-flex items-center gap-2.5 rounded-full px-[18px] py-2.5 text-[15px] font-semibold shadow-[0_0_0_1.5px_var(--color-pine),2px_3px_0_1.5px_var(--color-pine)] ${
+              it.spice ? "bg-maroon text-milk" : "bg-milk"
             }`}
           >
             {it.name}
-            {it.pct && <b className="rounded-full bg-espresso px-2 py-0.5 font-mono text-xs text-milk">{it.pct}</b>}
+            {it.pct && <b className="rounded-full bg-pine px-2 py-0.5 font-mono text-xs text-milk">{it.pct}</b>}
           </li>
         ))}
       </ul>
 
-      <p className="col-span-full font-mono text-[13px] text-coffee">
+      <p className="col-span-full font-mono text-[13px] text-teal">
         <strong>Allergens:</strong> contains oats, almonds, cashew nuts, pistachios and sesame seeds.
       </p>
     </section>

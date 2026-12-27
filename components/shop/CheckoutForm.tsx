@@ -136,7 +136,7 @@ export default function CheckoutForm({
       currency: "INR",
       name: STORE.name,
       prefill: { name: shipping_address.full_name, email, contact: `+91${shipping_address.phone}` },
-      theme: { color: "#24160e" },
+      theme: { color: "#123f41" },
       handler: (payment: RazorpayResult) => confirmPayment(order_id, payment),
       modal: { ondismiss: () => fail("The payment was not completed. Your cart is saved, so you can try again.") },
     }).open();
