@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, PINNED, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { linkArrow } from "@/lib/ui";
 import { JarPair, Marker, Pulse, Tag } from "./Art";
 
@@ -16,7 +16,7 @@ function Stat({ value, unit, note }: { value: string; unit: string; note: string
     <div className={panel}>
       <Pulse kind="split" className="absolute top-[10%] left-[10%] w-[70px] -rotate-[24deg] opacity-90" />
       <Pulse kind="almond" className="absolute right-[12%] bottom-[8%] w-[90px] rotate-40 opacity-90" />
-      <span className="font-display text-[clamp(5rem,11vw,9rem)] leading-[0.9]">
+      <span className="font-display text-[clamp(3.5rem,min(11vw,11svh),9rem)] leading-[0.9]">
         {value}
         <small className="ml-1 text-[0.4em]">{unit}</small>
       </span>
@@ -82,11 +82,9 @@ export default function WhyCards() {
   const counter = useRef<HTMLSpanElement>(null);
 
   useGSAP(
-    () => {
+    () => gsap.matchMedia().add(PINNED, () => {
       const cards = gsap.utils.toArray<HTMLElement>(".js-card");
       const total = cards.length;
-      if (prefersReducedMotion()) return;
-
       gsap.set(cards, { rotate: (i) => TILTS[i] });
       gsap.set(cards.slice(1), { xPercent: 120, yPercent: 8, rotate: (i) => TILTS[i + 1] + 10 });
 
@@ -117,7 +115,7 @@ export default function WhyCards() {
           if (counter.current) counter.current.textContent = pad(idx);
         },
       });
-    },
+    }),
     { scope: root },
   );
 
@@ -125,29 +123,29 @@ export default function WhyCards() {
     <section
       id="why"
       ref={root}
-      className="relative grid min-h-svh grid-rows-[auto_1fr] overflow-hidden px-[clamp(16px,4vw,56px)] pt-16 pb-10"
+      className="relative grid min-h-svh grid-rows-[auto_1fr] overflow-hidden px-[clamp(16px,4vw,56px)] pt-16 pb-10 max-md:h-svh max-md:pt-6 max-md:pb-5 flat:h-auto flat:min-h-0"
     >
       <div className="mx-auto grid w-full max-w-[1440px] grid-cols-[1fr_auto] items-end gap-x-6 gap-y-3">
         <div className="col-span-full justify-self-start">
           <Tag>Why Daily Nourish</Tag>
         </div>
-        <h2 className="display-type text-[clamp(2.4rem,6vw,5.6rem)] text-cream">
+        <h2 className="display-type text-[clamp(2rem,6vw,5.6rem)] text-cream">
           Built for <Marker className="text-turmeric">every morning.</Marker>
         </h2>
-        <p aria-hidden="true" className="font-mono text-sm tracking-[0.1em] text-butter tabular-nums">
+        <p aria-hidden="true" className="font-mono text-sm whitespace-nowrap tracking-[0.1em] text-butter tabular-nums flat:hidden">
           <span ref={counter}>01</span> / {pad(CARDS.length)}
         </p>
       </div>
 
-      <ol className="relative mx-auto mt-8 min-h-[min(64vh,520px)] w-[min(1000px,100%)] list-none p-0 max-md:min-h-[min(72vh,620px)] motion-reduce:grid motion-reduce:min-h-0 motion-reduce:gap-6">
+      <ol className="relative mx-auto mt-8 min-h-[min(64vh,520px)] w-[min(1000px,100%)] list-none p-0 max-md:mt-10 max-md:min-h-0 md:max-lg:[@media(min-height:500px)]:max-h-[620px] flat:grid flat:min-h-0 flat:gap-6">
         {CARDS.map((c, i) => (
           <li
             key={c.chip}
             style={{ zIndex: i + 1 }}
-            className="js-card absolute inset-0 grid origin-bottom grid-cols-[0.9fr_1.1fr] overflow-hidden rounded-[28px] bg-cream text-ink shadow-[0_30px_60px_-24px_rgb(0_0_0/0.6)] will-change-transform max-md:grid-cols-1 max-md:grid-rows-[38%_1fr] motion-reduce:relative motion-reduce:inset-auto"
+            className="js-card absolute inset-0 grid origin-bottom grid-cols-[0.9fr_1.1fr] overflow-hidden rounded-[28px] bg-cream text-ink shadow-[0_30px_60px_-24px_rgb(0_0_0/0.6)] will-change-transform max-md:grid-cols-1 max-md:grid-rows-[minmax(0,1fr)_auto] flat:relative flat:inset-auto flat:max-md:grid-rows-[220px_auto]"
           >
             <div className="relative overflow-hidden bg-teal">{c.media}</div>
-            <div className="flex flex-col gap-[18px] p-[clamp(24px,4vw,48px)] max-md:gap-3">
+            <div className="flex flex-col gap-[18px] p-[clamp(20px,4vw,48px)] max-md:gap-2.5">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.08em] shadow-[inset_0_0_0_1.5px_rgb(11_37_38/0.3)]">
                   <i aria-hidden="true" className="size-2 rounded-full bg-maroon" /> {c.chip}
@@ -156,7 +154,7 @@ export default function WhyCards() {
                   {pad(i + 1)} / {pad(CARDS.length)}
                 </span>
               </div>
-              <h3 className="font-display text-[clamp(1.9rem,3.4vw,3rem)] leading-none uppercase">{c.title}</h3>
+              <h3 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-none uppercase">{c.title}</h3>
               <p className="max-w-[48ch] font-mono text-[14.5px] leading-[1.75] text-ink/80 max-md:text-[13.5px] max-md:leading-relaxed">
                 {c.body}
               </p>
