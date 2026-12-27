@@ -78,59 +78,21 @@ export function Marker({ children, className = "" }: { children: ReactNode; clas
   return <span className={`marker ${className}`}>{children}</span>;
 }
 
-/** Stylised Daily Nourish jar, used until real product photography is dropped into /public/assets. */
-export function JarArt({ className }: { className?: string }) {
+/** Photo of the jar with its background removed. */
+export function JarArt({ size = "500", className = "" }: { size?: "250" | "500"; className?: string }) {
+  const [width, height] = size === "500" ? [654, 1400] : [442, 945];
   return (
-    <svg viewBox="0 0 260 400" className={className} role="img" aria-label="Daily Nourish 250g jar">
-      <defs>
-        <linearGradient id="jar-glass" x1="0" x2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
-          <stop offset="0.18" stopColor="#fff" stopOpacity="0.12" />
-          <stop offset="0.82" stopColor="#fff" stopOpacity="0.08" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0.4" />
-        </linearGradient>
-        <pattern id="powder" width="8" height="8" patternUnits="userSpaceOnUse">
-          <rect width="8" height="8" fill="#eccf94" />
-          <circle cx="2" cy="3" r="1" fill="#b98c48" />
-          <circle cx="6" cy="6" r="0.8" fill="#f8e5b8" />
-        </pattern>
-      </defs>
-      <rect x="34" y="8" width="192" height="46" rx="10" fill="#f4f6f2" stroke="#c9d3cf" />
-      {[18, 26, 34, 42].map((y) => (
-        <line key={y} x1="40" x2="220" y1={y} y2={y} stroke="#d5deda" strokeWidth="1.5" />
-      ))}
-      <rect x="26" y="52" width="208" height="336" rx="22" fill="url(#powder)" />
-      <rect x="26" y="92" width="208" height="258" fill="#1f5f61" />
-      <rect x="26" y="272" width="208" height="54" fill="#2ba3a8" />
-      <ellipse cx="130" cy="288" rx="84" ry="14" fill="#fbf0d6" />
-      <path d="M90 92 h80 v36 a8 8 0 0 1 -8 8 h-64 a8 8 0 0 1 -8 -8 Z" fill="#fff" />
-      <g textAnchor="middle" fontFamily="var(--font-dm-sans)" fontWeight="700">
-        <text x="130" y="115" fontSize="16" fill="#1b2a86">SRIVATS</text>
-        <text x="130" y="128" fontSize="7" fill="#222">Wellness &amp; Lifestyle</text>
-        <g fontSize="9" fill="#f4ee7a">
-          <text x="62" y="156">Trans Fat</text>
-          <text x="62" y="167">FREE</text>
-          <text x="130" y="156">High</text>
-          <text x="130" y="167">PROTEIN</text>
-          <text x="198" y="156">High</text>
-          <text x="198" y="167">FIBRE</text>
-        </g>
-      </g>
-      <g textAnchor="middle" fontFamily="var(--font-permanent-marker)" fill="#fff">
-        <text x="130" y="201" fontSize="24">DAILY</text>
-        <text x="130" y="238" fontSize="36">NOURISH</text>
-      </g>
-      <path d="M102 272 q28 -38 56 0 z" fill="#f0c64f" />
-      <path d="M95 270 h70 q-6 22 -35 22 t-35 -22 z" fill="#8a3219" />
-      <rect x="58" y="304" width="144" height="46" rx="8" fill="#fbe6a9" />
-      <path d="M58 330 v-18 a8 8 0 0 1 8 -8 h128 a8 8 0 0 1 8 8 v18 z" fill="#6d2416" />
-      <g textAnchor="middle" fontFamily="var(--font-dm-sans)" fontWeight="700">
-        <text x="130" y="315" fontSize="9.5" fill="#fff">Nuts, Seeds &amp;</text>
-        <text x="130" y="326" fontSize="9.5" fill="#fff">Cereal Powder Mix</text>
-        <text x="130" y="343" fontSize="7.5" fill="#3a1a10">With no preservatives</text>
-      </g>
-      <rect x="26" y="52" width="208" height="336" rx="22" fill="url(#jar-glass)" />
-      <rect x="40" y="70" width="10" height="300" rx="5" fill="#fff" opacity="0.35" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={`/assets/jar-${size}.webp`} alt={`Daily Nourish ${size}g jar`} width={width} height={height} className={`object-contain ${className}`} />
+  );
+}
+
+/** Both sizes standing side by side. Set the height on the wrapper. */
+export function JarPair({ className = "" }: { className?: string }) {
+  return (
+    <div className={`flex items-end justify-center gap-[5%] ${className}`}>
+      <JarArt size="500" className="h-full w-auto" />
+      <JarArt size="250" className="h-[80%] w-auto" />
+    </div>
   );
 }
