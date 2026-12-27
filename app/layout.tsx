@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, DM_Sans, Permanent_Marker, Space_Mono } from "next/font/google";
+import { Suspense } from "react";
+import HashJump from "@/components/HashJump";
 import CartDrawer from "@/components/shop/CartDrawer";
 import SmoothScroll from "@/components/SmoothScroll";
 import "lenis/dist/lenis.css";
@@ -46,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         <SmoothScroll />
+        <Suspense><HashJump /></Suspense>
         {children}
         <CartDrawer />
       </body>
