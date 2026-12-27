@@ -35,6 +35,13 @@
   }
 }
 
+/* A phone where the card stack holds still: PINNED and PHONE in lib/gsap.ts. */
+@custom-variant phone-stack {
+  @media (width < 48rem) and (min-height: 500px) and (prefers-reduced-motion: no-preference) {
+    @slot;
+  }
+}
+
 @theme inline {
   --font-display: var(--font-anton);
   --font-marker: var(--font-permanent-marker);
