@@ -118,6 +118,39 @@ create table if not exists public.rate_limits (
 );
 create index if not exists rate_limits_resets_at_idx on public.rate_limits (resets_at);
 
+-- Upgrade a database that already ran the first Srivats schema. Does nothing on a new one.
+alter table public.profiles
+  add column if not exists role text not null default 'customer' check (role in ('customer', 'admin'));
+alter table public.products
+  add column if not exists allergens text,
+  add column if not exists nutrition jsonb,
+  add column if not exists storage_instructions text,
+  add column if not exists manufacturer text,
+  add column if not exists stock_quantity integer not null default 0 check (stock_quantity >= 0),
+  add column if not exists is_active boolean not null default true,
+  alter column mrp drop not null;
+alter table public.orders
+  add column if not exists tracking_number text,
+  add column if not exists tracking_url text,
+  add column if not exists courier text,
+  add column if not exists notes text;
+create unique index if not exists orders_razorpay_order_id_key on public.orders (razorpay_order_id);
+alter table public.coupons
+  add column if not exists per_user_limit integer,
+  add column if not exists applies_to_product_ids uuid[],
+  add column if not exists first_order_only boolean not null default false,
+  alter column usage_limit drop default,
+  alter column expires_at drop not null;
+-- Its policies let customers create orders and anyone update them or list coupons.
+drop policy if exists "Users can view own profile" on public.profiles;
+drop policy if exists "Users can update own profile" on public.profiles;
+drop policy if exists "Anyone can view products" on public.products;
+drop policy if exists "Users can view own orders" on public.orders;
+drop policy if exists "Authenticated users can insert orders" on public.orders;
+drop policy if exists "Service role can update orders" on public.orders;
+drop policy if exists "Anyone can read active coupons" on public.coupons;
+drop policy if exists "Users can manage own addresses" on public.addresses;
+
 -- Users write these two tables directly, so the database enforces the limits.
 alter table public.profiles drop constraint if exists profiles_lengths;
 alter table public.profiles add constraint profiles_lengths check (
@@ -344,22 +377,41 @@ create policy "manage own addresses" on public.addresses
 
 -- ---------------------------------------------------------------- seed
 
--- PLACEHOLDER price and stock. The product stays hidden and unsellable until
--- you set price, mrp, stock_quantity and is_active = true.
+-- Both sizes start with no stock, so they show as sold out until you enter
+-- the number of jars in /admin/products. An mrp of 0 means "not set".
 insert into public.products (
-  name, slug, short_description, price, size, supply_duration, ingredients, allergens,
-  nutrition, storage_instructions, manufacturer, in_stock, stock_quantity, is_active
-) values (
-  'Daily Nourish',
-  'daily-nourish-250g',
-  'Nuts, Seeds & Cereal Powder Mix',
-  1,
-  '250g',
-  '10 serves',
-  'Roasted bengal gram (22%), oats (9%), almonds, pumpkin seeds, cashew nuts, watermelon seeds, sunflower seeds, sucrose, white sesame seeds, pistachios, cardamom, cinnamon, dry ginger, nutmeg',
+  name, slug, description, short_description, price, mrp, size, supply_duration, image_url, images,
+  benefits, ingredients, allergens, nutrition, storage_instructions, manufacturer, usage_instructions
+)
+select
+  'Daily Nourish: Nuts, Seeds & Cereal Powder Mix, ' || v.size,
+  'daily-nourish-' || v.size,
+  'Our Dadi made this blend long before "superfoods" were a thing. A mix of nuts, seeds and cereals was always part of busy days. We brought her recipe back, made for the pace of life today.',
+  'A Wholesome Blend with No Preservatives',
+  v.price,
+  0,
+  v.size,
+  v.serves || ' serves (25 g each)',
+  v.image,
+  array[v.image],
+  array['Trans Fat Free', 'High Protein', 'High Fibre', 'No Preservatives'],
+  'Roasted bengal gram (22%), oats (9%), almonds, pumpkin seeds, cashew nuts, watermelon seeds, sunflower seeds, sucrose, white sesame seeds, pistachios, cardamom, cinnamon, dry ginger, nutmeg.',
   'Contains oats, almonds, cashew nuts, pistachios and sesame seeds.',
-  '{"serving_size": "25g", "servings": 10, "per_100g": {"energy_kcal": 394.5, "protein_g": 14.4, "carbohydrates_g": 73.2, "total_sugar_g": 4.71, "added_sugar_g": 2.55, "dietary_fibre_g": 10.8, "total_fat_g": 4.91, "trans_fat_g": 0, "sodium_mg": 5.1, "calcium_mg": 87}}',
+  jsonb_build_object('serving_size', '25g', 'servings', v.serves, 'per_100g',
+    '{"energy_kcal": 394.5, "protein_g": 14.4, "carbohydrates_g": 73.2, "total_sugar_g": 4.71, "added_sugar_g": 2.55, "dietary_fibre_g": 10.8, "total_fat_g": 4.91, "trans_fat_g": 0, "sodium_mg": 5.1, "calcium_mg": 87}'::jsonb),
   'Store cool & dry. Close tightly.',
   'Vatsalya Super Foods Private Limited, Flat No. 104, 1st Floor, Shivam Elegant Apartment, Avas Vikas Colony, Sadar, Agra 282007, Uttar Pradesh, India',
-  true, 0, false
-) on conflict (slug) do nothing;
+  'With milk: add to milk and stir well. With breakfast: add to oats, porridge or yogurt. In smoothies: blend into smoothies or shakes. Delicious sweets: prepare mouth-watering sweets at home.'
+from (values
+  ('250g', 349, 10, '/assets/jar-250.webp'),
+  ('500g', 559, 20, '/assets/jar-500.webp')
+) as v (size, price, serves, image)
+on conflict (slug) do update set
+  name = excluded.name, description = excluded.description, short_description = excluded.short_description,
+  price = excluded.price, mrp = excluded.mrp, supply_duration = excluded.supply_duration,
+  image_url = excluded.image_url, images = excluded.images, benefits = excluded.benefits,
+  ingredients = excluded.ingredients, allergens = excluded.allergens, nutrition = excluded.nutrition,
+  storage_instructions = excluded.storage_instructions, manufacturer = excluded.manufacturer,
+  usage_instructions = excluded.usage_instructions, is_active = true
+-- Only rows that still hold old seed data, so a re-run keeps what you changed since.
+where products.price = 1 or products.image_url like '/images/%';
