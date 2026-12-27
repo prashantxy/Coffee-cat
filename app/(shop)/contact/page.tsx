@@ -10,8 +10,8 @@ export default function ContactPage() {
     <div className="mx-auto grid w-full max-w-[600px] gap-6">
       <h1 className={pageTitle}>Contact us</h1>
       <p>
-        Write to us below, email <a className="underline" href={`mailto:${STORE.supportEmail}`}>{STORE.supportEmail}</a> or call{" "}
-        <a className="underline" href="tel:+915624021587">{STORE.supportPhone}</a>.
+        Write to us below, email <a className="inline-block py-1 underline" href={`mailto:${STORE.supportEmail}`}>{STORE.supportEmail}</a> or call{" "}
+        <a className="inline-block py-1 underline" href="tel:+915624021587">{STORE.supportPhone}</a>.
       </p>
       <ContactForm />
     </div>

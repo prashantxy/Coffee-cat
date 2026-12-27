@@ -25,7 +25,7 @@ const ENDPOINTS: Record<Mode, string> = {
 };
 
 const MIN_PASSWORD = 8;
-const link = "font-semibold underline underline-offset-4";
+const link = "inline-block py-2 font-semibold underline underline-offset-4";
 
 export default function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
