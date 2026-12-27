@@ -3,8 +3,7 @@
 import { useRef, type ReactNode } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import ShaderCanvas from "./ShaderCanvas";
-import AssetImage from "./AssetImage";
-import { JarArt, Marker, Tag } from "./Art";
+import { JarPair, Marker, Tag } from "./Art";
 
 /** children: the price and add to cart, loaded on the server. */
 export default function ShopCta({ children }: { children: ReactNode }) {
@@ -45,9 +44,9 @@ export default function ShopCta({ children }: { children: ReactNode }) {
           <h2 id="shop-title" className="display-type text-milk">
             Your mornings, <Marker className="text-turmeric">upgraded.</Marker>
           </h2>
-          <p className="max-w-[46ch] text-butter">
+          <p className="max-w-[46ch] text-pretty text-butter">
             Daily Nourish · Nuts, Seeds &amp; Cereal Powder Mix. A wholesome blend with no
-            preservatives. Net weight 250g, 10 serves.
+            preservatives. 250g makes 10 serves, 500g makes 20.
           </p>
           {/* GSAP animates this wrapper, because the price inside streams in and hydrates later. */}
           <div>{children}</div>
@@ -72,12 +71,7 @@ export default function ShopCta({ children }: { children: ReactNode }) {
             </svg>
             <span className="font-display text-[38px] max-md:text-[28px]">5%</span>
           </div>
-          <AssetImage
-            src="/assets/flyer.png"
-            alt="Daily Nourish jar with its wholesome blend"
-            className="js-jar w-[min(440px,90%)] rounded-3xl outline outline-1 outline-white/10 drop-shadow-[0_40px_50px_rgb(0_0_0/0.5)]"
-            fallback={<JarArt className="js-jar h-auto w-[min(360px,80%)] drop-shadow-[0_40px_50px_rgb(0_0_0/0.5)]" />}
-          />
+          <JarPair className="js-jar h-[min(600px,72svh)] w-full drop-shadow-[0_30px_36px_rgb(0_0_0/0.45)] max-md:h-[min(420px,60svh)]" />
         </div>
       </div>
     </section>
