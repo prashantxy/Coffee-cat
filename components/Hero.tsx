@@ -70,7 +70,7 @@ export default function Hero() {
         <a href="#shop" className="font-bold">Shop now →</a>
       </div>
 
-      <nav aria-label="Main" className="relative z-[3] grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 px-[clamp(16px,4vw,56px)] py-[18px] max-[520px]:grid-cols-[auto_1fr_auto]">
+      <nav aria-label="Main" className="relative z-[3] mx-auto grid w-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-x-3 px-[clamp(16px,4vw,56px)] py-[18px] max-[520px]:grid-cols-[auto_1fr_auto]">
         <a href="#why" className={`${btn.pill} justify-self-start`}>
           <span aria-hidden="true">☰</span> <span className="max-[520px]:sr-only">Explore</span>
         </a>

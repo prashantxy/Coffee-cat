@@ -16,7 +16,7 @@ export default function Footer() {
         SRIVATS
         <Pulse kind="split" className="absolute -top-[8%] right-[8%] w-[clamp(40px,6vw,90px)] rotate-30" />
       </div>
-      <div className="mt-12 grid grid-cols-3 gap-8 border-t border-cream/15 pt-8 text-[15px] max-md:grid-cols-1">
+      <div className="mx-auto mt-12 grid max-w-[1328px] grid-cols-3 gap-8 border-t border-cream/15 pt-8 text-[15px] max-md:grid-cols-1">
         <div>
           <h3 className={heading}>Srivats</h3>
           <p>Wellness &amp; Lifestyle. Explore offers, recipes and the community at srivats.life.</p>
@@ -46,7 +46,7 @@ export default function Footer() {
           <p className="mt-2.5 font-mono text-xs opacity-70">FSSAI Reg. No. 22726578000403</p>
         </div>
       </div>
-      <p className="mt-10 font-mono text-xs opacity-60">
+      <p className="mx-auto mt-10 max-w-[1328px] font-mono text-xs opacity-60">
         © 2026 Srivats Wellness &amp; Lifestyle · Images for illustrative purposes only
       </p>
     </footer>
