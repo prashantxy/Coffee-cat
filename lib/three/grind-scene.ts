@@ -16,6 +16,8 @@ export type GrindState = {
 
 export const GRIND_START: GrindState = { fall: 0, pestle: 0, grind: 0, jar: 0, tip: 0, pour: 0, exit: 0, finish: 0 };
 export const GRIND_END: GrindState = { fall: 1, pestle: 0, grind: 1, jar: 1, tip: 1, pour: 1, exit: 1, finish: 1 };
+// Listed from here because GSAP adds a field of its own to the state object.
+const KEYS = Object.keys(GRIND_START) as (keyof GrindState)[];
 
 const FLOOR = -1.55;
 const STREAM = 420;
@@ -81,9 +83,15 @@ export async function mountGrindScene(host: HTMLElement, anchor: HTMLElement, st
     const rotation = new THREE.Euler();
     const spout = new THREE.Vector3();
 
+    await stage.prepare();
+    let last = "";
     stage.start(
       (time) => {
         const s = state;
+        const pouring = s.pour > 0.01 && s.pour < 0.99;
+        const now = [...KEYS.map((key) => s[key]), stage.pointer.x].map((value) => value.toFixed(4)).join();
+        if (now === last && !pouring) return false;
+        last = now;
         // Only turn about the upright axis, so the round platform never looks tilted.
         world.rotation.set(PITCH, stage.pointer.x * 0.14, 0);
         // Shrink a little while the mortar is up in the air, keeping the platform on the floor line.
@@ -133,8 +141,8 @@ export async function mountGrindScene(host: HTMLElement, anchor: HTMLElement, st
         jarShadow.position.x = jar.group.position.x;
         jarShadow.scale.setScalar(size);
 
-        stream.visible = s.pour > 0.01 && s.pour < 0.99;
-        if (stream.visible) {
+        stream.visible = pouring;
+        if (pouring) {
           mortar.updateMatrix();
           spout.set(1.02, 1.33, 0).applyMatrix4(mortar.matrix);
           const bottom = FLOOR + 0.1 + s.pour * 2.1 * size;

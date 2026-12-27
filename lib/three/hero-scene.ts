@@ -31,6 +31,7 @@ export async function mountHeroScene(host: HTMLElement, state: HeroState, still:
     const position = new THREE.Vector3();
     const rotation = new THREE.Euler();
 
+    await stage.prepare();
     stage.start(
       (time) => {
         const { intro, scroll } = state;

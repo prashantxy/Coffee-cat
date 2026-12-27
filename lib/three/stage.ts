@@ -7,14 +7,22 @@ export type Stage = {
   /** Smoothed pointer position, -1 to 1 on both axes. */
   pointer: THREE.Vector2;
   /** `anchor` is an element whose size also matters to the layout, besides the canvas itself. */
-  start: (onFrame: (seconds: number) => void, onResize: (width: number, height: number) => void, anchor?: Element) => void;
+  /** Return false from `onFrame` when nothing moved, to skip drawing. */
+  start: (onFrame: (seconds: number) => boolean | void, onResize: (width: number, height: number) => void, anchor?: Element) => void;
+  /** Prepares everything in the scene, hidden parts too, so nothing stalls when it first appears. */
+  prepare: () => Promise<void>;
   dispose: () => void;
 };
+
+/** A frame slower than this, on average, makes the scene drop to a lower resolution. */
+const SLOW_MS = 24;
 
 /** Renderer, lights and loop shared by the 3D scenes. Draws only while on screen. Throws without WebGL. */
 export function createStage(host: HTMLElement, still: boolean): Stage {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  let ratio = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 1.75);
+  renderer.setPixelRatio(ratio);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 0.95;
   renderer.domElement.className = "absolute inset-0 block size-full";
@@ -32,13 +40,27 @@ export function createStage(host: HTMLElement, still: boolean): Stage {
 
   const pointer = new THREE.Vector2();
   const target = new THREE.Vector2();
+  // A finger dragging the page is scrolling, not pointing.
   const onMove = (event: PointerEvent) =>
+    event.pointerType === "mouse" &&
     target.set((event.clientX / window.innerWidth) * 2 - 1, -((event.clientY / window.innerHeight) * 2 - 1));
 
   let frame = 0;
   let visible = false;
-  let draw = () => {};
-  const loop = () => {
+  let draw: (force?: boolean) => void = () => {};
+  let frames = 0;
+  let since = 0;
+  const loop = (now: number) => {
+    // Every 45 frames, check the speed and lower the resolution if this device cannot keep up.
+    if (frames === 0) since = now;
+    if (frames++ === 45) {
+      if ((now - since) / 45 > SLOW_MS && ratio > 1) {
+        ratio = Math.max(1, ratio - 0.25);
+        renderer.setPixelRatio(ratio);
+        draw(true);
+      }
+      frames = 0;
+    }
     draw();
     if (visible && !still) frame = requestAnimationFrame(loop);
   };
@@ -50,10 +72,10 @@ export function createStage(host: HTMLElement, still: boolean): Stage {
     pointer,
     start(onFrame, onResize, anchor) {
       const began = performance.now();
-      draw = () => {
+      draw = (force) => {
         pointer.lerp(target, 0.06);
-        onFrame(still ? 0 : (performance.now() - began) / 1000);
-        renderer.render(scene, camera);
+        const moved = onFrame(still ? 0 : (performance.now() - began) / 1000);
+        if (force || moved !== false) renderer.render(scene, camera);
       };
       const resize = () => {
         const { width, height } = host.getBoundingClientRect();
@@ -62,7 +84,7 @@ export function createStage(host: HTMLElement, still: boolean): Stage {
         camera.aspect = width / height;
         onResize(width, height);
         camera.updateProjectionMatrix();
-        draw();
+        draw(true);
       };
       const sizes = new ResizeObserver(resize);
       sizes.observe(host);
@@ -70,11 +92,23 @@ export function createStage(host: HTMLElement, still: boolean): Stage {
       const views = new IntersectionObserver(([entry]) => {
         cancelAnimationFrame(frame);
         visible = entry.isIntersecting;
+        frames = 0;
         if (visible) frame = requestAnimationFrame(loop);
       });
       views.observe(host);
       if (!still) window.addEventListener("pointermove", onMove, { passive: true });
       cleanups.push(() => sizes.disconnect(), () => views.disconnect(), () => window.removeEventListener("pointermove", onMove));
+    },
+    async prepare() {
+      const hidden: THREE.Object3D[] = [];
+      scene.traverse((object) => {
+        if (!object.visible) hidden.push(object);
+        object.visible = true;
+        if (!(object instanceof THREE.Mesh || object instanceof THREE.Points)) return;
+        for (const material of [object.material].flat()) if (material.map) renderer.initTexture(material.map);
+      });
+      await renderer.compileAsync(scene, camera);
+      hidden.forEach((object) => (object.visible = false));
     },
     dispose() {
       visible = false;
