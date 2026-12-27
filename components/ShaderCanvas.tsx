@@ -105,7 +105,9 @@ export default function ShaderCanvas({
     };
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // The powder is soft, so a lower resolution looks the same and costs far less on a phone.
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const dpr = touch ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.25);
 
     const resize = () => {
       const { width, height } = canvas.getBoundingClientRect();
@@ -129,14 +131,15 @@ export default function ShaderCanvas({
     };
     window.addEventListener("pointermove", onMove, { passive: true });
 
+    let raf = 0;
     let visible = true;
     const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(raf); // Never run two loops at once.
       visible = entry.isIntersecting;
       if (visible && !reduce) raf = requestAnimationFrame(frame);
     });
     io.observe(canvas);
 
-    let raf = 0;
     const start = performance.now();
     function frame(now: number) {
       cur.x += (target.x - cur.x) * 0.06;
