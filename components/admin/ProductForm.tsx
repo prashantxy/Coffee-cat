@@ -22,7 +22,7 @@ export default function ProductForm({ product }: { product: Product }) {
 
   return (
     <form onSubmit={submit} className={`${card} grid gap-4`}>
-      <h2 className="font-display text-2xl uppercase">{product.name} {product.size}</h2>
+      <h2 className="font-display text-2xl uppercase">{product.name}</h2>
       <div className="grid grid-cols-3 gap-4 max-md:grid-cols-1">
         <Field label="Price (₹)" name="price" type="number" min={1} step={1} required defaultValue={product.price} />
         <Field label="MRP (₹)" name="mrp" type="number" min={0} step={1} defaultValue={product.mrp ?? ""} />

@@ -48,7 +48,7 @@ export default function CartDrawer() {
                   <div className="grid w-16 shrink-0 place-items-center">
                     {product.image_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={product.image_url} alt="" className="w-full rounded-lg" />
+                      <img src={product.image_url} alt="" className="h-20 w-auto" />
                     ) : (
                       <JarArt className="h-20 w-auto" />
                     )}
@@ -57,7 +57,6 @@ export default function CartDrawer() {
                     <div className="flex justify-between gap-3">
                       <p className="font-semibold">
                         {product.name}
-                        {product.size && <span className="block text-sm font-normal text-ink/70">{product.size}</span>}
                       </p>
                       <p className="font-semibold tabular-nums">{rupees(product.price * quantity)}</p>
                     </div>
