@@ -55,7 +55,10 @@ export async function mountHeroScene(host: HTMLElement, state: HeroState, still:
         });
         commit();
       },
-      (aspect) => stage.camera.position.set(0, 0, aspect < 0.9 ? 10.4 / aspect : 11.6),
+      (width, height) => {
+        const aspect = width / height;
+        stage.camera.position.set(0, 0, aspect < 0.9 ? 10.4 / aspect : 11.6);
+      },
     );
     return stage.dispose;
   } catch (error) {

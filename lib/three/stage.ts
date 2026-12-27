@@ -6,7 +6,8 @@ export type Stage = {
   camera: THREE.PerspectiveCamera;
   /** Smoothed pointer position, -1 to 1 on both axes. */
   pointer: THREE.Vector2;
-  start: (onFrame: (seconds: number) => void, onResize: (aspect: number) => void) => void;
+  /** `anchor` is an element whose size also matters to the layout, besides the canvas itself. */
+  start: (onFrame: (seconds: number) => void, onResize: (width: number, height: number) => void, anchor?: Element) => void;
   dispose: () => void;
 };
 
@@ -14,13 +15,13 @@ export type Stage = {
 export function createStage(host: HTMLElement, still: boolean): Stage {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.95;
   renderer.domElement.className = "absolute inset-0 block size-full";
   host.append(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
+  const camera = new THREE.PerspectiveCamera(30, 1, 1, 60);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const environment = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = environment.texture;
@@ -47,7 +48,7 @@ export function createStage(host: HTMLElement, still: boolean): Stage {
     scene,
     camera,
     pointer,
-    start(onFrame, onResize) {
+    start(onFrame, onResize, anchor) {
       const began = performance.now();
       draw = () => {
         pointer.lerp(target, 0.06);
@@ -59,12 +60,13 @@ export function createStage(host: HTMLElement, still: boolean): Stage {
         if (!width || !height) return;
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
-        onResize(camera.aspect);
+        onResize(width, height);
         camera.updateProjectionMatrix();
         draw();
       };
       const sizes = new ResizeObserver(resize);
       sizes.observe(host);
+      if (anchor) sizes.observe(anchor);
       const views = new IntersectionObserver(([entry]) => {
         cancelAnimationFrame(frame);
         visible = entry.isIntersecting;

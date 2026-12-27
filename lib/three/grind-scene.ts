@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createGrains, createJar, createMortar, POWDER } from "./models";
+import { createGrains, createJar, createMortar, createShadow, POWDER } from "./models";
 import { createStage, seeded } from "./stage";
 
 /** Every value runs from 0 to 1. GSAP scrubs them with the scroll and the scene reads them. */
@@ -7,7 +7,7 @@ export type GrindState = {
   fall: number; // grains drop into the mortar
   pestle: number; // pestle comes in
   grind: number; // grains become powder
-  jar: number; // jar rises beside the mortar
+  jar: number; // jar grows on the platform
   tip: number; // mortar lifts and tips
   pour: number; // powder moves from mortar to jar
   exit: number; // mortar leaves, jar takes the centre
@@ -19,9 +19,15 @@ export const GRIND_END: GrindState = { fall: 1, pestle: 0, grind: 1, jar: 1, tip
 
 const FLOOR = -1.55;
 const STREAM = 420;
+const PITCH = 0.2;
 const { clamp, lerp } = THREE.MathUtils;
+const RADIUS = 1.95;
+// The part of the scene that must fit inside the anchor, in scene units.
+const FIT_WIDTH = 4.2;
+const FIT_HEIGHT = 4.3;
 
-export async function mountGrindScene(host: HTMLElement, state: GrindState, still: boolean) {
+/** The canvas fills the section, and the scene centres itself on `anchor`. */
+export async function mountGrindScene(host: HTMLElement, anchor: HTMLElement, state: GrindState, still: boolean) {
   const stage = createStage(host, still);
   try {
     const world = new THREE.Group();
@@ -29,11 +35,17 @@ export async function mountGrindScene(host: HTMLElement, state: GrindState, stil
 
     // Round cream platform, as on the label.
     const platform = new THREE.Mesh(
-      new THREE.CylinderGeometry(2.3, 2.3, 0.22, 72),
-      new THREE.MeshStandardMaterial({ color: "#fbecc8", roughness: 0.85 }),
+      new THREE.LatheGeometry(
+        [[0, 0], [RADIUS - 0.04, 0], [RADIUS, -0.04], [RADIUS, -0.2], [RADIUS - 0.04, -0.24], [0, -0.24]].map(([x, y]) => new THREE.Vector2(x, y)),
+        160,
+      ),
+      new THREE.MeshStandardMaterial({ color: "#fbeabf", roughness: 0.9, envMapIntensity: 0.7, side: THREE.DoubleSide }),
     );
-    platform.position.y = FLOOR - 0.11;
-    world.add(platform);
+    platform.position.y = FLOOR;
+    const mortarShadow = createShadow(1.25);
+    const jarShadow = createShadow(1.3);
+    mortarShadow.position.y = jarShadow.position.y = FLOOR + 0.01;
+    world.add(platform, mortarShadow, jarShadow);
 
     const { group: mortar, mound, pestle } = createMortar();
     world.add(mortar, pestle);
@@ -72,7 +84,12 @@ export async function mountGrindScene(host: HTMLElement, state: GrindState, stil
     stage.start(
       (time) => {
         const s = state;
-        world.rotation.set(0.16 - stage.pointer.y * 0.04, stage.pointer.x * 0.14, 0);
+        // Only turn about the upright axis, so the round platform never looks tilted.
+        world.rotation.set(PITCH, stage.pointer.x * 0.14, 0);
+        // Shrink a little while the mortar is up in the air, keeping the platform on the floor line.
+        const shrink = 0.2 * s.tip * (1 - s.exit);
+        world.scale.setScalar(1 - shrink);
+        world.position.set(0, shrink * FLOOR * Math.cos(PITCH), shrink * FLOOR * Math.sin(PITCH));
 
         mortar.position.set(-0.85 * s.tip, FLOOR + 3.75 * s.tip + 4 * s.exit, 0);
         mortar.rotation.z = -1.75 * s.tip;
@@ -101,15 +118,20 @@ export async function mountGrindScene(host: HTMLElement, state: GrindState, stil
         mound.scale.set(0.55 + 0.42 * heap, heap * 1.1, 0.55 + 0.42 * heap);
         mound.position.y = 0.72 + 0.4 * heap;
 
-        const size = lerp(0.78, 1.12, s.exit);
+        const size = lerp(0.78, 1.12, s.exit) * Math.max(s.jar, 0.001);
         jar.group.visible = s.jar > 0;
-        jar.group.position.set(lerp(0.62, 0, s.exit), lerp(-6.5, FLOOR, s.jar), 0);
+        jar.group.position.set(lerp(0.62, 0, s.exit), FLOOR + 0.04, 0); // Just clear of its shadow.
         jar.group.scale.setScalar(size);
         jar.group.rotation.y = (1 - s.finish) * -Math.PI * 1.6;
         jar.setFill(s.pour * 0.97);
         jar.setLabel(s.finish);
         jar.lid.position.y = lerp(5, 2.57, clamp(s.finish * 1.6 - 0.6, 0, 1));
         jar.lid.visible = s.finish > 0.38;
+
+        mortarShadow.material.opacity = 1 - clamp(s.tip * 3, 0, 1);
+        jarShadow.material.opacity = clamp(s.jar * 3 - 2, 0, 1);
+        jarShadow.position.x = jar.group.position.x;
+        jarShadow.scale.setScalar(size);
 
         stream.visible = s.pour > 0.01 && s.pour < 0.99;
         if (stream.visible) {
@@ -125,11 +147,23 @@ export async function mountGrindScene(host: HTMLElement, state: GrindState, stil
           streamGeometry.attributes.position.needsUpdate = true;
         }
       },
-      (aspect) => {
-        const wide = aspect > 1;
-        stage.camera.position.set(0, 0.35, wide ? 11.2 : 8.2 / Math.max(aspect, 0.45));
-        world.position.set(wide ? Math.min(aspect, 1.9) * 0.95 : 0, wide ? 0.1 : -1.1, 0);
+      (width, height) => {
+        const canvas = host.getBoundingClientRect();
+        const box = anchor.getBoundingClientRect();
+        const pixelsPerUnit = Math.min(box.width / FIT_WIDTH, box.height / FIT_HEIGHT);
+        const { camera } = stage;
+        camera.position.set(0, 0, height / pixelsPerUnit / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))));
+        // Slide the picture instead of moving the scene. Off-centre objects would look skewed.
+        const x = box.left + box.width / 2 - canvas.left - width / 2;
+        const y = box.top + box.height / 2 - canvas.top - height / 2;
+        camera.setViewOffset(width, height, -x, -y, width, height);
+        host.style.setProperty("--top", `${box.top - canvas.top}px`);
+        // The floor line behind the platform runs through its exact middle.
+        camera.updateMatrixWorld();
+        const middle = new THREE.Vector3(0, FLOOR * Math.cos(PITCH), FLOOR * Math.sin(PITCH)).project(camera);
+        host.style.setProperty("--floor", `${((1 - middle.y) / 2) * height}px`);
       },
+      anchor,
     );
     return stage.dispose;
   } catch (error) {
