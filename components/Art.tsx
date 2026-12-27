@@ -79,11 +79,11 @@ export function Marker({ children, className = "" }: { children: ReactNode; clas
 }
 
 /** Photo of the jar with its background removed. */
-export function JarArt({ size = "500", className = "" }: { size?: "250" | "500"; className?: string }) {
+export function JarArt({ size = "500", className = "", lazy = false }: { size?: "250" | "500"; className?: string; lazy?: boolean }) {
   const [width, height] = size === "500" ? [654, 1400] : [442, 945];
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/assets/jar-${size}.webp`} alt={`Daily Nourish ${size}g jar`} width={width} height={height} className={`object-contain ${className}`} />
+    <img src={`/assets/jar-${size}.webp`} alt={`Daily Nourish ${size}g jar`} width={width} height={height} loading={lazy ? "lazy" : undefined} className={`object-contain ${className}`} />
   );
 }
 
@@ -91,8 +91,8 @@ export function JarArt({ size = "500", className = "" }: { size?: "250" | "500";
 export function JarPair({ className = "" }: { className?: string }) {
   return (
     <div className={`flex items-end justify-center gap-[5%] ${className}`}>
-      <JarArt size="500" className="h-full w-auto min-w-0 object-bottom" />
-      <JarArt size="250" className="h-[80%] w-auto min-w-0 object-bottom" />
+      <JarArt lazy size="500" className="h-full w-auto min-w-0 object-bottom" />
+      <JarArt lazy size="250" className="h-[80%] w-auto min-w-0 object-bottom" />
     </div>
   );
 }

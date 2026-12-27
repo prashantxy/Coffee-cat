@@ -19,7 +19,7 @@ export default function Footer() {
       <div className="mx-auto mt-12 grid max-w-[1328px] grid-cols-3 gap-8 border-t border-cream/15 pt-8 text-[15px] max-md:grid-cols-1">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/logo.svg" alt="Srivats Wellness & Lifestyle" width={1984} height={2132} className="mb-4 h-32 w-auto rounded-2xl bg-milk p-3" />
+          <img loading="lazy" src="/assets/logo.svg" alt="Srivats Wellness & Lifestyle" width={1984} height={2132} className="mb-4 h-32 w-auto rounded-2xl bg-milk p-3" />
           <p>Explore offers, recipes and the community at srivats.life.</p>
         </div>
         <div>

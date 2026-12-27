@@ -60,7 +60,7 @@ const CARDS: Card[] = [
     body: "Cardamom, cinnamon, dry ginger and nutmeg, ground with the same patience as the stone mortar on our label. A recipe passed down, not dreamed up.",
     media: (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/assets/label-dadi.webp" alt="Our label: women grinding the blend with a stone roller and a mortar" width={758} height={503} className={`${photo} object-right`} />
+      <img loading="lazy" src="/assets/label-dadi.webp" alt="Our label: women grinding the blend with a stone roller and a mortar" width={758} height={503} className={`${photo} object-right`} />
     ),
   },
   {
@@ -69,7 +69,7 @@ const CARDS: Card[] = [
     body: "Blended and packed by Vatsalya Super Foods in Agra, Uttar Pradesh. FSSAI registered, made for families who want something honest in their kitchen.",
     media: (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/assets/logo.svg" alt="Srivats Wellness & Lifestyle" width={1984} height={2132} className="absolute inset-0 size-full bg-milk object-contain p-[10%]" />
+      <img loading="lazy" src="/assets/logo.svg" alt="Srivats Wellness & Lifestyle" width={1984} height={2132} className="absolute inset-0 size-full bg-milk object-contain p-[10%]" />
     ),
   },
 ];
