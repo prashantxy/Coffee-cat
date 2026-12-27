@@ -88,7 +88,9 @@ export default function WhyCards() {
       gsap.set(cards, { rotate: (i) => TILTS[i] });
       gsap.set(cards.slice(1), { xPercent: 120, yPercent: 8, rotate: (i) => TILTS[i + 1] + 10 });
 
-      const tl = gsap.timeline({ defaults: { ease: "power3.out", duration: 1 } });
+      // Under a finger the cards must keep up, so they follow closely and evenly. A mouse wheel moves in jumps, which need smoothing.
+      const touch = window.matchMedia("(pointer: coarse)").matches;
+      const tl = gsap.timeline({ defaults: { ease: touch ? "sine.out" : "power3.out", duration: 1 } });
       cards.slice(1).forEach((card, i) => {
         const at = i * 1.2;
         const behind = cards.slice(0, i + 1);
@@ -99,74 +101,85 @@ export default function WhyCards() {
         tl.to(behind.map((c) => c.querySelector(".js-shade")), { opacity: (j) => Math.min(0.5, (i + 1 - j) * 0.16) }, at);
       });
 
+      tl.to({}, { duration: 0.6 }); // Let the last card rest before the page moves on.
+
+      let shown = 1;
       ScrollTrigger.create({
         trigger: root.current,
         start: "top top",
-        end: () => `+=${window.innerHeight * (total - 0.5)}`,
-        pin: true,
-        scrub: 0.8,
+        end: "bottom bottom",
+        scrub: touch ? 0.15 : 0.8,
         animation: tl,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
         onUpdate: (self) => {
           // A card counts as "current" once its entrance is half done.
           const t = self.progress * tl.duration();
           const idx = gsap.utils.clamp(1, total, Math.floor((t - 0.5) / 1.2) + 2);
-          if (counter.current) counter.current.textContent = pad(idx);
+          if (idx === shown || !counter.current) return;
+          shown = idx;
+          counter.current.textContent = pad(idx);
         },
+      });
+      // Load the photos before the section arrives, so none is decoded in the middle of a swipe.
+      ScrollTrigger.create({
+        trigger: root.current,
+        start: "top 250%",
+        once: true,
+        onEnter: () => root.current?.querySelectorAll("img").forEach((img) => {
+          img.loading = "eager";
+          img.decode().catch(() => {});
+        }),
       });
     }),
     { scope: root },
   );
 
   return (
-    <section
-      id="why"
-      ref={root}
-      className="relative grid min-h-svh grid-rows-[auto_1fr] overflow-hidden px-[clamp(16px,4vw,56px)] pt-16 pb-10 max-md:h-svh max-md:pt-6 max-md:pb-5 flat:h-auto flat:min-h-0"
-    >
-      <div className="mx-auto grid w-full max-w-[1440px] grid-cols-[1fr_auto] items-end gap-x-6 gap-y-3">
-        <div className="col-span-full justify-self-start">
-          <Tag>Why Daily Nourish</Tag>
+    // The tall section is the scroll distance. The browser holds the inner part still (sticky), which stays smooth on phones.
+    <section id="why" ref={root} className="relative h-[650svh] max-md:h-[560svh] flat:h-auto">
+      <div className="sticky top-0 grid min-h-svh grid-rows-[auto_1fr] overflow-hidden px-[clamp(16px,4vw,56px)] pt-16 pb-10 max-md:h-svh max-md:pt-6 max-md:pb-5 flat:static flat:h-auto flat:min-h-0">
+        <div className="mx-auto grid w-full max-w-[1440px] grid-cols-[1fr_auto] items-end gap-x-6 gap-y-3">
+          <div className="col-span-full justify-self-start">
+            <Tag>Why Daily Nourish</Tag>
+          </div>
+          <h2 className="display-type text-[clamp(2rem,6vw,5.6rem)] text-cream">
+            Built for <Marker className="text-turmeric">every morning.</Marker>
+          </h2>
+          <p aria-hidden="true" className="font-mono text-sm whitespace-nowrap tracking-[0.1em] text-butter tabular-nums flat:hidden">
+            <span ref={counter}>01</span> / {pad(CARDS.length)}
+          </p>
         </div>
-        <h2 className="display-type text-[clamp(2rem,6vw,5.6rem)] text-cream">
-          Built for <Marker className="text-turmeric">every morning.</Marker>
-        </h2>
-        <p aria-hidden="true" className="font-mono text-sm whitespace-nowrap tracking-[0.1em] text-butter tabular-nums flat:hidden">
-          <span ref={counter}>01</span> / {pad(CARDS.length)}
-        </p>
-      </div>
 
-      <ol className="relative mx-auto mt-8 min-h-[min(64vh,520px)] w-[min(1000px,100%)] list-none p-0 max-md:mt-10 max-md:min-h-0 md:max-lg:[@media(min-height:500px)]:max-h-[620px] flat:grid flat:min-h-0 flat:gap-6">
-        {CARDS.map((c, i) => (
-          <li
-            key={c.chip}
-            style={{ zIndex: i + 1 }}
-            className="js-card absolute inset-0 grid origin-bottom grid-cols-[0.9fr_1.1fr] overflow-hidden rounded-[28px] bg-cream text-ink shadow-[0_30px_60px_-24px_rgb(0_0_0/0.6)] will-change-transform max-md:grid-cols-1 max-md:grid-rows-[minmax(0,1fr)_auto] flat:relative flat:inset-auto flat:max-md:grid-rows-[220px_auto]"
-          >
-            <div className="relative overflow-hidden bg-teal">{c.media}</div>
-            <div className="flex flex-col gap-[18px] p-[clamp(20px,4vw,48px)] max-md:gap-2.5">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.08em] shadow-[inset_0_0_0_1.5px_rgb(11_37_38/0.3)]">
-                  <i aria-hidden="true" className="size-2 rounded-full bg-maroon" /> {c.chip}
-                </span>
-                <span className="font-mono text-[13px] text-ink/55 tabular-nums">
-                  {pad(i + 1)} / {pad(CARDS.length)}
-                </span>
+        <ol className="relative mx-auto mt-8 min-h-[min(64vh,520px)] w-[min(1000px,100%)] list-none p-0 max-md:mt-10 max-md:min-h-0 md:max-lg:[@media(min-height:500px)]:max-h-[620px] flat:grid flat:min-h-0 flat:gap-6">
+          {CARDS.map((c, i) => (
+            <li
+              key={c.chip}
+              style={{ zIndex: i + 1 }}
+              className="js-card absolute inset-0 grid origin-bottom grid-cols-[0.9fr_1.1fr] rounded-[28px] bg-cream text-ink shadow-[0_30px_60px_-24px_rgb(0_0_0/0.6)] pointer-coarse:shadow-[0_8px_20px_-8px_rgb(0_0_0/0.5)] will-change-transform max-md:grid-cols-1 max-md:grid-rows-[minmax(0,1fr)_auto] flat:relative flat:inset-auto flat:max-md:grid-rows-[220px_auto]"
+            >
+              <div className="relative overflow-hidden rounded-l-[28px] bg-teal max-md:rounded-t-[28px] max-md:rounded-b-none">{c.media}</div>
+              <div className="flex flex-col gap-[18px] p-[clamp(20px,4vw,48px)] max-md:gap-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.08em] shadow-[inset_0_0_0_1.5px_rgb(11_37_38/0.3)]">
+                    <i aria-hidden="true" className="size-2 rounded-full bg-maroon" /> {c.chip}
+                  </span>
+                  <span className="font-mono text-[13px] text-ink/55 tabular-nums">
+                    {pad(i + 1)} / {pad(CARDS.length)}
+                  </span>
+                </div>
+                <h3 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-none uppercase">{c.title}</h3>
+                <p className="max-w-[48ch] font-mono text-[14.5px] leading-[1.75] text-ink/80 max-md:text-[13.5px] max-md:leading-relaxed">
+                  {c.body}
+                </p>
+                <a href="#shop" className={`${linkArrow} mt-auto`}>
+                  Shop the blend{" "}
+                  <span aria-hidden="true" className="inline-block transition-transform duration-200 ease-out-strong group-hover:translate-x-1">→</span>
+                </a>
               </div>
-              <h3 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-none uppercase">{c.title}</h3>
-              <p className="max-w-[48ch] font-mono text-[14.5px] leading-[1.75] text-ink/80 max-md:text-[13.5px] max-md:leading-relaxed">
-                {c.body}
-              </p>
-              <a href="#shop" className={`${linkArrow} mt-auto`}>
-                Shop the blend{" "}
-                <span aria-hidden="true" className="inline-block transition-transform duration-200 ease-out-strong group-hover:translate-x-1">→</span>
-              </a>
-            </div>
-            <div aria-hidden="true" className="js-shade pointer-events-none absolute inset-0 bg-ink opacity-0" />
-          </li>
-        ))}
-      </ol>
+              <div aria-hidden="true" className="js-shade pointer-events-none absolute inset-0 rounded-[inherit] bg-ink opacity-0 will-change-[opacity]" />
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
