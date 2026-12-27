@@ -47,7 +47,7 @@ export function NewCouponForm() {
         <Field label="Uses per customer" name="per_user_limit" type="number" min={1} step={1} />
       </div>
       <label className="flex min-h-11 items-center gap-3">
-        <input type="checkbox" name="first_order_only" className="size-5 accent-espresso" />
+        <input type="checkbox" name="first_order_only" className="size-5 accent-pine" />
         First order only
       </label>
       <FormMessage>{error}</FormMessage>

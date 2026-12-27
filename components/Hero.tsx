@@ -1,28 +1,40 @@
 "use client";
 
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { btn } from "@/lib/ui";
 import AccountLink from "./shop/AccountLink";
 import CartButton from "./shop/CartButton";
-import ShaderCanvas from "./ShaderCanvas";
-import { Bean, Marker, Tag } from "./Art";
+import Scene3D from "./Scene3D";
+import { JarArt, Marker, Pulse, Tag } from "./Art";
 
-const BEANS = [
-  { x: "8%", y: "14%", s: 54, r: -30, speed: 1.4, tone: "roast" },
-  { x: "17%", y: "6%", s: 38, r: 40, speed: 0.8, tone: "light" },
-  { x: "3%", y: "40%", s: 30, r: 10, speed: 1.8, tone: "dark" },
-  { x: "44%", y: "8%", s: 34, r: 70, speed: 1.1, tone: "light" },
-  { x: "52%", y: "78%", s: 46, r: -60, speed: 1.6, tone: "roast" },
-  { x: "92%", y: "12%", s: 40, r: 20, speed: 1.2, tone: "dark" },
-  { x: "88%", y: "70%", s: 58, r: -15, speed: 2, tone: "roast" },
-  { x: "70%", y: "92%", s: 28, r: 50, speed: 0.9, tone: "light" },
+const PULSES = [
+  { x: "8%", y: "14%", s: 54, r: -30, speed: 1.4, kind: "split" },
+  { x: "17%", y: "6%", s: 38, r: 40, speed: 0.8, kind: "whole" },
+  { x: "3%", y: "40%", s: 30, r: 10, speed: 1.8, kind: "pumpkin" },
+  { x: "44%", y: "8%", s: 34, r: 70, speed: 1.1, kind: "split" },
+  { x: "52%", y: "78%", s: 46, r: -60, speed: 1.6, kind: "almond" },
+  { x: "92%", y: "12%", s: 40, r: 20, speed: 1.2, kind: "whole" },
+  { x: "88%", y: "78%", s: 50, r: -15, speed: 2, kind: "split" },
+  { x: "70%", y: "92%", s: 28, r: 50, speed: 0.9, kind: "pumpkin" },
 ] as const;
-
-const steamPath = "fill-none stroke-coffee stroke-[3] [stroke-dasharray:160] [stroke-linecap:round] animate-steam";
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
+  const scene = useRef({ intro: 0, scroll: 0 });
+
+  const mount = useCallback(async (host: HTMLElement, still: boolean) => {
+    const { mountHeroScene } = await import("@/lib/three/hero-scene");
+    const state = scene.current;
+    if (still) state.intro = 1;
+    const dispose = await mountHeroScene(host, state, still);
+    // Plays once the jar is loaded, so nobody misses it.
+    const intro = still ? null : gsap.fromTo(state, { intro: 0 }, { intro: 1, duration: 1.8, ease: "expo.out" });
+    return () => {
+      intro?.kill();
+      dispose();
+    };
+  }, []);
 
   useGSAP(
     () => {
@@ -32,12 +44,11 @@ export default function Hero() {
       intro
         .from(".js-line > span", { yPercent: 110, stagger: 0.12 })
         .from(".js-fade", { y: 20, opacity: 0, stagger: 0.08, duration: 0.9 }, 0.35)
-        .from(".js-cup", { scale: 0.86, rotate: -12, opacity: 0, duration: 1.6 }, 0.1)
-        .from(".js-bean", { y: -60, opacity: 0, rotate: "+=90", stagger: 0.05, duration: 1.4 }, 0.2);
+        .from(".js-pulse", { y: -60, opacity: 0, rotate: "+=90", stagger: 0.05, duration: 1.4 }, 0.2);
 
       const scrub = { trigger: root.current, start: "top top", end: "bottom top", scrub: true };
-      // Parallax: each bean drifts at its own speed; the cup sinks and turns like a saucer lifted away.
-      gsap.utils.toArray<HTMLElement>(".js-bean").forEach((el) => {
+      // Parallax: each grain drifts at its own speed while the 3D jar turns and its grains rain down.
+      gsap.utils.toArray<HTMLElement>(".js-pulse").forEach((el) => {
         const speed = Number(el.dataset.speed);
         gsap.to(el, {
           y: () => -window.innerHeight * 0.35 * speed,
@@ -46,7 +57,7 @@ export default function Hero() {
           scrollTrigger: scrub,
         });
       });
-      gsap.to(".js-cup", { y: 120, rotate: 18, ease: "none", scrollTrigger: scrub });
+      gsap.to(scene.current, { scroll: 1, ease: "none", scrollTrigger: { ...scrub, scrub: 0.6 } });
       gsap.to(".js-stripe", { xPercent: -12, ease: "none", scrollTrigger: scrub });
     },
     { scope: root },
@@ -54,19 +65,19 @@ export default function Hero() {
 
   return (
     <header ref={root} className="relative isolate min-h-svh overflow-hidden bg-cream">
-      <div className="relative z-[3] flex flex-wrap justify-center gap-3.5 bg-caramel px-[clamp(16px,4vw,56px)] py-2 font-mono text-xs uppercase tracking-[0.12em] text-milk">
+      <div className="relative z-[3] flex flex-wrap justify-center gap-3.5 bg-maroon px-[clamp(16px,4vw,56px)] py-2 font-mono text-xs uppercase tracking-[0.12em] text-milk">
         <span>Get 5% off your first jar of Daily Nourish.</span>
         <a href="#shop" className="font-bold">Shop now →</a>
       </div>
 
-      <nav aria-label="Main" className="relative z-[3] grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 px-[clamp(16px,4vw,56px)] py-[18px] max-[520px]:grid-cols-[auto_1fr_auto]">
+      <nav aria-label="Main" className="relative z-[3] mx-auto grid w-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-x-3 px-[clamp(16px,4vw,56px)] py-[18px] max-[520px]:grid-cols-[auto_1fr_auto]">
         <a href="#why" className={`${btn.pill} justify-self-start`}>
           <span aria-hidden="true">☰</span> <span className="max-[520px]:sr-only">Explore</span>
         </a>
         <a
           href="#top"
           aria-label="Srivats home"
-          className="grid justify-items-center justify-self-center rounded-full border-[1.5px] border-espresso bg-milk px-[18px] py-2.5 text-espresso no-underline max-[520px]:px-3 max-[520px]:py-2"
+          className="grid justify-items-center justify-self-center rounded-full border-[1.5px] border-pine bg-milk px-[18px] py-2.5 text-pine no-underline max-[520px]:px-3 max-[520px]:py-2"
         >
           <span className="-mr-[0.3em] font-display text-[22px] leading-none tracking-[0.3em] max-[520px]:text-[17px]">SRIVATS</span>
           <span className="text-[10px] tracking-[0.08em] whitespace-nowrap">Wellness &amp; Lifestyle</span>
@@ -77,20 +88,20 @@ export default function Hero() {
         </div>
       </nav>
 
-      {/* Diagonal latte stripe with a caramel shadow stripe, echoing a coffee bag band */}
+      {/* Diagonal butter stripe with a teal shadow stripe, echoing the bands on the label */}
       <div
         aria-hidden="true"
-        className="js-stripe absolute -top-[20%] left-[38%] -z-10 h-[160%] w-[90px] rotate-[34deg] bg-latte shadow-[140px_0_0_-20px_color-mix(in_oklab,var(--color-caramel)_35%,transparent)] max-md:left-[60%]"
+        className="js-stripe absolute -top-[20%] left-[38%] -z-10 h-[160%] w-[90px] rotate-[34deg] bg-butter shadow-[140px_0_0_-20px_color-mix(in_oklab,var(--color-lagoon)_30%,transparent)] max-md:left-[60%]"
       />
 
-      {BEANS.map((b, i) => (
+      {PULSES.map((b, i) => (
         <span
           key={i}
           data-speed={b.speed}
-          className="js-bean pointer-events-none absolute z-[1] block drop-shadow-[0_6px_8px_rgb(26_16_10/0.25)]"
+          className="js-pulse pointer-events-none absolute z-[1] block drop-shadow-[0_6px_8px_rgb(11_37_38/0.25)]"
           style={{ left: b.x, top: b.y, width: b.s, rotate: `${b.r}deg` }}
         >
-          <Bean tone={b.tone} className="block h-auto w-full" />
+          <Pulse kind={b.kind} className="block h-auto w-full" />
         </span>
       ))}
 
@@ -104,22 +115,22 @@ export default function Hero() {
             <Tag tone="milk">No preservatives</Tag>
           </div>
           <h1 className="grid gap-1.5">
-            <span className="js-line block overflow-hidden pb-[0.04em] font-marker text-[clamp(2rem,min(4.4vw,8svh),4.2rem)] leading-[1.05] text-caramel uppercase">
+            <span className="js-line block overflow-hidden pb-[0.04em] font-marker text-[clamp(2rem,min(4.4vw,8svh),4.2rem)] leading-[1.05] text-maroon uppercase">
               <span className="block">Dadi knew best…</span>
             </span>
-            <span className="js-line block overflow-hidden pb-[0.04em] font-display text-[clamp(3.4rem,min(8.4vw,14svh),8rem)] leading-[0.92] text-espresso uppercase">
+            <span className="js-line block overflow-hidden pb-[0.04em] font-display text-[clamp(3.4rem,min(8.4vw,14svh),8rem)] leading-[0.92] text-pine uppercase">
               <span className="block">Daily nourish.</span>
             </span>
           </h1>
           <p className="js-fade mt-6 max-w-[46ch] text-ink/80">
-            A wholesome blend of roasted nuts, seeds and cereals. Stir it into your morning cup of
+            A wholesome blend of roasted nuts, seeds and cereals. Stir it into your morning glass of
             milk, blend it into smoothies, or fold it into sweets. No preservatives, no fuss.
           </p>
           <div className="js-fade mt-7 flex flex-wrap gap-3">
             <a href="#shop" className={`${btn.solid} max-[520px]:flex-[1_1_100%]`}>Shop the blend</a>
             <a href="#rituals" className={`${btn.ghost} max-[520px]:flex-[1_1_100%]`}>How to use it →</a>
           </div>
-          <div className="js-fade mt-7 inline-flex items-center gap-3.5 rounded-2xl bg-latte px-[18px] py-3 font-mono text-xs leading-normal">
+          <div className="js-fade mt-7 inline-flex items-center gap-3.5 rounded-2xl bg-butter px-[18px] py-3 font-mono text-xs leading-normal">
             <strong className="font-display text-[34px] leading-none font-normal">25g</strong>
             <span>
               per serve · 98.6 kcal
@@ -127,31 +138,23 @@ export default function Hero() {
               10 serves in every 250g jar
             </span>
           </div>
-          <p className={`js-fade mt-[18px] font-mono text-xs uppercase tracking-[0.14em] text-coffee`}>
+          <p className={`js-fade mt-[18px] font-mono text-xs uppercase tracking-[0.14em] text-teal`}>
             ● Made in Agra, India
           </p>
         </div>
 
-        <div className="grid place-items-center">
-          <div className="js-cup relative grid aspect-square w-[min(500px,100%,64svh)] place-items-center max-md:mt-6 max-md:w-[min(400px,86%)]">
-            <svg viewBox="0 0 120 120" aria-hidden="true" className="absolute -top-[22%] z-[3] w-[30%] opacity-35">
-              <path className={steamPath} d="M30 110 C 10 80, 50 70, 30 40 S 40 10, 30 0" />
-              <path className={`${steamPath} [animation-delay:-1.2s]`} d="M60 110 C 40 80, 80 70, 60 40 S 70 10, 60 0" />
-              <path className={`${steamPath} [animation-delay:-2.4s]`} d="M90 110 C 70 80, 110 70, 90 40 S 100 10, 90 0" />
-            </svg>
-            {/* saucer */}
-            <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,var(--color-milk)_0_58%,#eadfce_59%_64%,var(--color-milk)_65%_100%)] shadow-[0_30px_60px_-20px_rgb(36_22_14/0.45),inset_0_-6px_14px_rgb(36_22_14/0.08)]" />
-            {/* cup */}
-            <div className="relative aspect-square w-[70%] rounded-full bg-milk p-[4.5%] shadow-[0_18px_30px_-10px_rgb(36_22_14/0.5),inset_0_0_0_2px_#eadfce]">
-              <div className="absolute top-1/2 -right-[17%] -z-10 h-[16%] w-[24%] -translate-y-1/2 rounded-r-[40px] bg-milk shadow-[6px_10px_18px_-8px_rgb(36_22_14/0.5)]" />
-              <div className="size-full overflow-hidden rounded-full shadow-[inset_0_6px_16px_rgb(0_0_0/0.45)]">
-                <ShaderCanvas variant="latte" className="block size-full" label="A swirling cup of milk with Daily Nourish stirred in" />
-              </div>
-            </div>
-            <p className="absolute right-[4%] -bottom-[4%] -rotate-6 text-lg">
-              <Marker>Move to stir</Marker>
-            </p>
-          </div>
+        <div className="relative max-md:-mx-4">
+          <Scene3D
+            mount={mount}
+            label="The Daily Nourish jar turning in the air, with roasted gram, almonds and seeds circling it"
+            className="pointer-events-none relative h-[min(680px,78svh)] w-full max-md:h-[min(480px,70svh)]"
+            // Larger than its column and faded at the rim, so no grain is cut off.
+            hostClassName="-inset-x-[16%] -inset-y-[15%] [mask-image:radial-gradient(closest-side,#000_72%,transparent)]"
+            fallback={<JarArt className="absolute inset-[14%] m-auto h-[72%]" />}
+          />
+          <p aria-hidden="true" className="pointer-events-none absolute right-[4%] bottom-[2%] -rotate-6 text-lg max-md:hidden">
+            <Marker>Scroll to spin</Marker>
+          </p>
         </div>
       </div>
     </header>

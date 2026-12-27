@@ -4,20 +4,20 @@ import { useRef, type ReactNode } from "react";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { linkArrow } from "@/lib/ui";
 import AssetImage from "./AssetImage";
-import { Bean, JarArt, Marker, Tag } from "./Art";
+import { JarArt, Marker, Pulse, Tag } from "./Art";
 
 type Card = { chip: string; title: string; body: string; media: ReactNode };
 
 const panel =
-  "absolute inset-0 grid place-content-center text-center text-cream bg-coffee bg-[radial-gradient(circle_at_30%_20%,color-mix(in_oklab,var(--color-caramel)_60%,transparent),transparent_60%)]";
+  "absolute inset-0 grid place-content-center text-center text-cream bg-teal bg-[radial-gradient(circle_at_30%_20%,color-mix(in_oklab,var(--color-lagoon)_80%,transparent),transparent_60%)]";
 const photo = "block size-full object-cover outline outline-1 -outline-offset-1 outline-black/10";
-const photoContain = `${photo} object-contain bg-latte p-4`;
+const photoContain = `${photo} object-contain bg-butter p-4`;
 
 function Stat({ value, unit, note }: { value: string; unit: string; note: string }) {
   return (
     <div className={panel}>
-      <Bean tone="light" className="absolute top-[10%] left-[10%] w-[70px] -rotate-[24deg] opacity-90" />
-      <Bean tone="dark" className="absolute right-[12%] bottom-[8%] w-[90px] rotate-40 opacity-90" />
+      <Pulse kind="split" className="absolute top-[10%] left-[10%] w-[70px] -rotate-[24deg] opacity-90" />
+      <Pulse kind="almond" className="absolute right-[12%] bottom-[8%] w-[90px] rotate-40 opacity-90" />
       <span className="font-display text-[clamp(5rem,11vw,9rem)] leading-[0.9]">
         {value}
         <small className="ml-1 text-[0.4em]">{unit}</small>
@@ -37,7 +37,7 @@ const CARDS: Card[] = [
   {
     chip: "High fibre",
     title: "Fibre that keeps you going.",
-    body: "Oats, pumpkin, sunflower and watermelon seeds add 10.8g of dietary fibre per 100g, so the morning cup actually lasts the morning.",
+    body: "Oats, pumpkin, sunflower and watermelon seeds add 10.8g of dietary fibre per 100g, so breakfast actually lasts the morning.",
     media: <Stat value="10.8" unit="g" note="dietary fibre / 100g" />,
   },
   {
@@ -56,7 +56,7 @@ const CARDS: Card[] = [
         alt="The Daily Nourish jar"
         className={photo}
         fallback={
-          <div className="absolute inset-0 bg-latte">
+          <div className="absolute inset-0 bg-butter">
             <JarArt className="absolute inset-[6%] size-[88%]" />
           </div>
         }
@@ -79,7 +79,7 @@ const CARDS: Card[] = [
   {
     chip: "Product of India",
     title: "Made in Agra, India.",
-    body: "Blended and packed by Vatsalya Super Foods in Agra, Uttar Pradesh. FSSAI registered, made for families who want something honest in their cup.",
+    body: "Blended and packed by Vatsalya Super Foods in Agra, Uttar Pradesh. FSSAI registered, made for families who want something honest in their kitchen.",
     media: (
       <AssetImage
         src="/assets/logo-badge.png"
@@ -149,9 +149,9 @@ export default function WhyCards() {
           <Tag>Why Daily Nourish</Tag>
         </div>
         <h2 className="display-type text-[clamp(2.4rem,6vw,5.6rem)] text-cream">
-          Built for <Marker>every morning.</Marker>
+          Built for <Marker className="text-turmeric">every morning.</Marker>
         </h2>
-        <p aria-hidden="true" className="font-mono text-sm tracking-[0.1em] text-latte tabular-nums">
+        <p aria-hidden="true" className="font-mono text-sm tracking-[0.1em] text-butter tabular-nums">
           <span ref={counter}>01</span> / {pad(CARDS.length)}
         </p>
       </div>
@@ -163,11 +163,11 @@ export default function WhyCards() {
             style={{ zIndex: i + 1 }}
             className="js-card absolute inset-0 grid origin-bottom grid-cols-[0.9fr_1.1fr] overflow-hidden rounded-[28px] bg-cream text-ink shadow-[0_30px_60px_-24px_rgb(0_0_0/0.6)] will-change-transform max-md:grid-cols-1 max-md:grid-rows-[38%_1fr] motion-reduce:relative motion-reduce:inset-auto"
           >
-            <div className="relative overflow-hidden bg-coffee">{c.media}</div>
+            <div className="relative overflow-hidden bg-teal">{c.media}</div>
             <div className="flex flex-col gap-[18px] p-[clamp(24px,4vw,48px)] max-md:gap-3">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.08em] shadow-[inset_0_0_0_1.5px_rgb(26_16_10/0.3)]">
-                  <i aria-hidden="true" className="size-2 rounded-full bg-caramel" /> {c.chip}
+                <span className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.08em] shadow-[inset_0_0_0_1.5px_rgb(11_37_38/0.3)]">
+                  <i aria-hidden="true" className="size-2 rounded-full bg-maroon" /> {c.chip}
                 </span>
                 <span className="font-mono text-[13px] text-ink/55 tabular-nums">
                   {pad(i + 1)} / {pad(CARDS.length)}

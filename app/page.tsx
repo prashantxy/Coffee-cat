@@ -4,6 +4,7 @@ import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
 import Manifesto from "@/components/Manifesto";
 import WhyCards from "@/components/WhyCards";
+import GrindStory from "@/components/GrindStory";
 import Ingredients from "@/components/Ingredients";
 import Rituals from "@/components/Rituals";
 import Nutrition from "@/components/Nutrition";
@@ -17,17 +18,18 @@ export default function Home() {
       <Hero />
       <main>
         <Marquee />
-        <div className="relative mt-[70px] bg-espresso pb-[60px] text-cream">
-          <TornEdge fill="#24160E" position="top" />
+        <div className="relative mt-[70px] bg-pine pb-[60px] text-cream">
+          <TornEdge fill="#123f41" position="top" />
           <Manifesto />
           <WhyCards />
-          <TornEdge fill="#F5EDE1" position="bottom" />
+          <TornEdge fill="#fbf4df" position="bottom" />
         </div>
+        <GrindStory />
         <Ingredients />
         <Rituals />
         <Nutrition />
         <ShopCta>
-          <Suspense fallback={<p role="status" className="min-h-[120px] text-latte">Loading price…</p>}>
+          <Suspense fallback={<p role="status" className="min-h-[120px] text-butter">Loading price…</p>}>
             <ProductOffer />
           </Suspense>
         </ShopCta>

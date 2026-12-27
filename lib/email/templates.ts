@@ -9,12 +9,12 @@ export const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"
 
 function layout(heading: string, body: string) {
   return `<!DOCTYPE html>
-<html lang="en"><body style="margin:0;padding:0;background:#F5EDE1;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5EDE1;"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#24160E;">
-<tr><td style="padding:20px 24px;background:#24160E;color:#F5EDE1;font-weight:bold;">${escapeHtml(STORE.name)}</td></tr>
+<html lang="en"><body style="margin:0;padding:0;background:#fbf4df;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf4df;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#123f41;">
+<tr><td style="padding:20px 24px;background:#123f41;color:#fbf4df;font-weight:bold;">${escapeHtml(STORE.name)}</td></tr>
 <tr><td style="padding:24px;"><h1 style="margin:0 0 16px;font-size:22px;">${escapeHtml(heading)}</h1>${body}</td></tr>
-<tr><td style="padding:16px 24px;border-top:1px solid #E9D9C3;font-size:12px;color:#6b5a4d;">
+<tr><td style="padding:16px 24px;border-top:1px solid #e8dcae;font-size:12px;color:#4c6162;">
 Need help? Email ${STORE.supportEmail} or call ${STORE.supportPhone}.<br>FSSAI Reg. No. ${STORE.fssai}
 </td></tr></table></td></tr></table></body></html>`;
 }
@@ -33,7 +33,7 @@ function orderDetails(order: Order) {
     .map(escapeHtml)
     .join("<br>");
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${items}
-<tr><td colspan="2" style="border-top:1px solid #E9D9C3;font-size:0;">&nbsp;</td></tr>
+<tr><td colspan="2" style="border-top:1px solid #e8dcae;font-size:0;">&nbsp;</td></tr>
 ${row("Subtotal", rupees(order.subtotal))}
 ${order.discount > 0 ? row(discountLabel, `−${rupees(order.discount)}`) : ""}
 ${row("Shipping", order.shipping > 0 ? rupees(order.shipping) : "Free")}
@@ -67,7 +67,7 @@ export function adminOrderEmail(order: Order, customerEmail: string | null): Ema
 
 export function shippingEmail(order: Order): Email {
   const link = order.tracking_url
-    ? `<p><a href="${escapeHtml(order.tracking_url)}" style="color:#8A5632;font-weight:bold;">Track your parcel</a></p>`
+    ? `<p><a href="${escapeHtml(order.tracking_url)}" style="color:#7a2a18;font-weight:bold;">Track your parcel</a></p>`
     : "";
   return {
     subject: `Order ${order.order_number} has shipped`,

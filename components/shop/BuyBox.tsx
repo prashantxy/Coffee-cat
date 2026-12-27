@@ -22,7 +22,7 @@ export default function BuyBox({ products }: { products: Product[] }) {
         <fieldset className="flex flex-wrap gap-2.5">
           <legend className="mb-2 text-sm">Choose a size</legend>
           {products.map((p) => (
-            <label key={p.id} className="cursor-pointer rounded-[10px] border-[1.5px] border-milk px-4 py-2.5 font-mono text-sm has-checked:bg-milk has-checked:text-espresso has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-caramel">
+            <label key={p.id} className="cursor-pointer rounded-[10px] border-[1.5px] border-milk px-4 py-2.5 font-mono text-sm has-checked:bg-milk has-checked:text-pine has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-turmeric">
               <input
                 type="radio"
                 name="product"

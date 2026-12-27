@@ -29,7 +29,7 @@ export default function ProductForm({ product }: { product: Product }) {
         <Field label="Jars in stock" name="stock_quantity" type="number" min={0} step={1} required defaultValue={product.stock_quantity} />
       </div>
       <label className="flex min-h-11 items-center gap-3">
-        <input type="checkbox" name="is_active" defaultChecked={product.is_active} className="size-5 accent-espresso" />
+        <input type="checkbox" name="is_active" defaultChecked={product.is_active} className="size-5 accent-pine" />
         On sale in the store
       </label>
       <FormMessage>{error}</FormMessage>

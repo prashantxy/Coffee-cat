@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { requireEnv } from "../env";
+import { cookieOptions } from "./cookie-options";
 
 /** Acts as the logged-in user, through their session cookies. */
 export async function createClient() {
@@ -11,6 +12,7 @@ export async function createClient() {
     requireEnv("NEXT_PUBLIC_SUPABASE_URL"),
     requireEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY"),
     {
+      cookieOptions,
       cookies: {
         getAll: () => cookieStore.getAll(),
         setAll(cookiesToSet) {

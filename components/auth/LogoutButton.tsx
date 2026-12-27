@@ -1,22 +1,25 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { useState } from "react";
+import { sendJson } from "@/lib/api-client";
 import { btn } from "@/lib/ui";
 
 export default function LogoutButton() {
   const router = useRouter();
+  const [failed, setFailed] = useState(false);
   return (
     <button
       type="button"
       className={`${btn.ghost} cursor-pointer`}
       onClick={async () => {
-        await createClient().auth.signOut({ scope: "local" });
+        const result = await sendJson("/api/auth/logout", {});
+        if (!result.ok) return setFailed(true);
         router.replace("/");
         router.refresh();
       }}
     >
-      Log out
+      {failed ? "Try logging out again" : "Log out"}
     </button>
   );
 }

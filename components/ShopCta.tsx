@@ -36,20 +36,21 @@ export default function ShopCta({ children }: { children: ReactNode }) {
       id="shop"
       ref={root}
       aria-labelledby="shop-title"
-      className="relative grid min-h-svh items-center overflow-hidden bg-espresso text-milk"
+      className="relative grid min-h-svh items-center overflow-hidden bg-pine text-milk"
     >
-      <ShaderCanvas variant="pour" className="absolute inset-0 block size-full" label="Slow-moving coffee and milk swirl" />
+      <ShaderCanvas className="absolute inset-0 block size-full" label="Golden powder drifting across deep teal" />
       <div className="relative mx-auto grid w-full max-w-[1440px] grid-cols-[1.1fr_0.9fr] items-center gap-12 px-[clamp(16px,4vw,56px)] py-[100px] max-md:grid-cols-1">
         <div className="js-copy grid justify-items-start gap-[22px]">
           <Tag>Shop</Tag>
           <h2 id="shop-title" className="display-type text-milk">
-            Your daily cup, <Marker className="text-latte">upgraded.</Marker>
+            Your mornings, <Marker className="text-turmeric">upgraded.</Marker>
           </h2>
-          <p className="max-w-[46ch] text-latte">
+          <p className="max-w-[46ch] text-butter">
             Daily Nourish · Nuts, Seeds &amp; Cereal Powder Mix. A wholesome blend with no
             preservatives. Net weight 250g, 10 serves.
           </p>
-          {children}
+          {/* GSAP animates this wrapper, because the price inside streams in and hydrates later. */}
+          <div>{children}</div>
           <a href="https://srivats.life" className="font-mono text-sm underline underline-offset-4">
             Visit srivats.life →
           </a>
@@ -59,7 +60,7 @@ export default function ShopCta({ children }: { children: ReactNode }) {
           {/* Rotating discount badge */}
           <div
             aria-label="Get 5% off now"
-            className="absolute -top-[6%] left-0 z-[2] grid aspect-square w-[150px] -rotate-12 place-items-center rounded-full bg-caramel text-milk max-md:w-[110px]"
+            className="absolute -top-[6%] left-0 z-[2] grid aspect-square w-[150px] -rotate-12 place-items-center rounded-full bg-maroon text-milk max-md:w-[110px]"
           >
             <svg viewBox="0 0 200 200" aria-hidden="true" className="absolute inset-0 animate-spin-slow">
               <defs>

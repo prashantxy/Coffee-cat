@@ -18,7 +18,7 @@ export function OrderTracker({ status }: { status: (typeof STEPS)[number] }) {
     <ol className="grid grid-cols-3 gap-2" aria-label="Order progress">
       {STEPS.map((step, i) => (
         <li key={step} aria-current={i === current ? "step" : undefined} className={`grid gap-2 text-sm capitalize ${i <= current ? "font-bold" : "text-ink/70"}`}>
-          <span className={`h-2 rounded-full ${i <= current ? "bg-espresso" : "bg-latte"}`} />
+          <span className={`h-2 rounded-full ${i <= current ? "bg-pine" : "bg-butter"}`} />
           <span>
             {step}
             <span className="sr-only">{i < current ? " (done)" : i > current ? " (not yet)" : ""}</span>

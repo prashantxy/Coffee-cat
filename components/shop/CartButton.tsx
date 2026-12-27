@@ -18,7 +18,7 @@ export default function CartButton() {
         <path d="M9 8V6a3 3 0 0 1 6 0v2" />
       </svg>
       {count > 0 && (
-        <span className="absolute -top-2 -right-2 grid min-w-6 place-items-center rounded-full bg-espresso px-1.5 text-xs leading-6 text-milk tabular-nums">
+        <span className="absolute -top-2 -right-2 grid min-w-6 place-items-center rounded-full bg-pine px-1.5 text-xs leading-6 text-milk tabular-nums">
           {count}
         </span>
       )}

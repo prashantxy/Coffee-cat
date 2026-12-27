@@ -1,28 +1,29 @@
 @import "tailwindcss";
 
-/* Brand tokens → Tailwind utilities (bg-espresso, text-caramel, font-display, ease-out-strong, animate-marquee…) */
+/* Brand tokens → Tailwind utilities (bg-pine, text-turmeric, font-display, ease-out-strong, animate-marquee…) */
 @theme {
-  --color-milk: #fffbf5;
-  --color-cream: #f5ede1;
-  --color-latte: #e7d5bf;
-  --color-caramel: #b8733a;
-  --color-coffee: #6b3e22;
-  --color-espresso: #24160e;
-  --color-ink: #1a100a;
+/* Taken from the printed label */
+  --color-milk: #fffdf6;
+  --color-cream: #fbf4df;
+  --color-butter: #fbe6a9;
+  --color-turmeric: #f4c93c;
+  --color-maroon: #7a2a18;
+  --color-lagoon: #2a8f94;
+  --color-teal: #1f5f61;
+  --color-pine: #123f41;
+  --color-ink: #0b2526;
 
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 
   --animate-marquee: marquee 32s linear infinite;
-  --animate-steam: steam 3.6s ease-in-out infinite;
+  --animate-sift: sift 1.1s linear infinite;
   --animate-spin-slow: spin 14s linear infinite;
 
   @keyframes marquee {
     to { transform: translateX(-50%); }
   }
-  @keyframes steam {
-    0% { stroke-dashoffset: 160; opacity: 0; }
-    40% { opacity: 1; }
-    100% { stroke-dashoffset: -160; opacity: 0; }
+  @keyframes sift {
+    to { stroke-dashoffset: -28; }
   }
 }
 
@@ -46,7 +47,7 @@
   }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
-  :focus-visible { outline: 2px solid var(--color-caramel); outline-offset: 3px; border-radius: 6px; }
+  :focus-visible { outline: 2px solid var(--color-lagoon); outline-offset: 3px; border-radius: 6px; }
 
   /* Paper grain over everything, like the printed label */
   body::after {
@@ -72,23 +73,23 @@
 /* Handwritten accent words */
 @utility marker {
   font-family: var(--font-marker);
-  color: var(--color-caramel);
+  color: var(--color-maroon);
   text-transform: uppercase;
 }
 
 /* Inline highlight that paints across line breaks (GSAP animates background-size) */
 @utility mark-brush {
   font-family: var(--font-marker);
-  color: var(--color-espresso);
+  color: var(--color-pine);
   padding: 0 0.18em;
   border-radius: 0.2em 0.35em 0.25em 0.3em;
-  background: linear-gradient(var(--color-caramel), var(--color-caramel)) left center / 100% 100% no-repeat;
+  background: linear-gradient(var(--color-turmeric), var(--color-turmeric)) left center / 100% 100% no-repeat;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 @utility strike-brush {
-  color: color-mix(in oklab, var(--color-cream) 55%, var(--color-espresso));
-  background: linear-gradient(transparent 46%, var(--color-caramel) 46% 58%, transparent 58%) left center / 100% 100% no-repeat;
+  color: color-mix(in oklab, var(--color-cream) 55%, var(--color-pine));
+  background: linear-gradient(transparent 46%, var(--color-turmeric) 46% 58%, transparent 58%) left center / 100% 100% no-repeat;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }

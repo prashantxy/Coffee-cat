@@ -23,7 +23,7 @@ export default function OrderSummary({
           </li>
         ))}
       </ul>
-      <dl className="grid gap-2 border-t-2 border-dashed border-espresso/50 pt-4">
+      <dl className="grid gap-2 border-t-2 border-dashed border-pine/50 pt-4">
         <div className={row}><dt>Subtotal</dt><dd>{rupees(totals.subtotal)}</dd></div>
         {totals.discount > 0 && (
           <div className={row}><dt>Discount{couponCode && ` (${couponCode})`}</dt><dd>−{rupees(totals.discount)}</dd></div>
