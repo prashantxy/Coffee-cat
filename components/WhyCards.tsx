@@ -3,15 +3,13 @@
 import { useRef, type ReactNode } from "react";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { linkArrow } from "@/lib/ui";
-import AssetImage from "./AssetImage";
-import { JarArt, Marker, Pulse, Tag } from "./Art";
+import { JarPair, Marker, Pulse, Tag } from "./Art";
 
 type Card = { chip: string; title: string; body: string; media: ReactNode };
 
 const panel =
   "absolute inset-0 grid place-content-center text-center text-cream bg-teal bg-[radial-gradient(circle_at_30%_20%,color-mix(in_oklab,var(--color-lagoon)_80%,transparent),transparent_60%)]";
 const photo = "block size-full object-cover outline outline-1 -outline-offset-1 outline-black/10";
-const photoContain = `${photo} object-contain bg-butter p-4`;
 
 function Stat({ value, unit, note }: { value: string; unit: string; note: string }) {
   return (
@@ -51,16 +49,9 @@ const CARDS: Card[] = [
     title: "Nothing added to stretch the shelf.",
     body: "A wholesome blend with no preservatives. Keep it in a cool, dry place, close the jar tightly, and it stays as good as the day it was ground.",
     media: (
-      <AssetImage
-        src="/assets/jar-photo.png"
-        alt="The Daily Nourish jar"
-        className={photo}
-        fallback={
-          <div className="absolute inset-0 bg-butter">
-            <JarArt className="absolute inset-[6%] size-[88%]" />
-          </div>
-        }
-      />
+      <div className="absolute inset-0 bg-butter">
+        <JarPair className="absolute inset-x-0 inset-y-[8%] drop-shadow-[0_16px_18px_rgb(11_37_38/0.3)]" />
+      </div>
     ),
   },
   {
@@ -68,12 +59,8 @@ const CARDS: Card[] = [
     title: "Older than the word superfood.",
     body: "Cardamom, cinnamon, dry ginger and nutmeg, ground with the same patience as the stone mortar on our label. A recipe passed down, not dreamed up.",
     media: (
-      <AssetImage
-        src="/assets/label.png"
-        alt="The Daily Nourish label artwork"
-        className={photoContain}
-        fallback={<Stat value="4" unit="" note="warming spices" />}
-      />
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/assets/label-dadi.webp" alt="Our label: women grinding the blend with a stone roller and a mortar" width={758} height={503} className={`${photo} object-right`} />
     ),
   },
   {
@@ -81,12 +68,8 @@ const CARDS: Card[] = [
     title: "Made in Agra, India.",
     body: "Blended and packed by Vatsalya Super Foods in Agra, Uttar Pradesh. FSSAI registered, made for families who want something honest in their kitchen.",
     media: (
-      <AssetImage
-        src="/assets/logo-badge.png"
-        alt="Srivats Wellness & Lifestyle, Product of India badge"
-        className={photoContain}
-        fallback={<Stat value="IN" unit="" note="proudly made in India" />}
-      />
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/assets/logo.svg" alt="Srivats Wellness & Lifestyle" width={1984} height={2132} className="absolute inset-0 size-full bg-milk object-contain p-[10%]" />
     ),
   },
 ];
