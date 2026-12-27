@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, FLAT, PINNED, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { Marker, Tag } from "./Art";
 
 const STEPS = [
@@ -17,33 +17,36 @@ export default function Rituals() {
   useGSAP(
     () => {
       const steps = gsap.utils.toArray<HTMLElement>(".js-ritual");
-      if (prefersReducedMotion()) {
-        steps.forEach((s) => s.classList.add("is-active"));
-        return;
-      }
       const liquid = root.current!.querySelector<SVGRectElement>(".js-liquid")!;
-      const activate = (i: number) => {
-        steps.forEach((s, j) => s.classList.toggle("is-active", j === i));
-        gsap.to(liquid, { attr: { fill: STEPS[i].fill }, duration: 0.6, ease: "power2.out" });
-      };
-
-      // The tumbler fills as you scroll through the four rituals.
-      const tl = gsap.timeline().fromTo(liquid, { attr: { y: 250 } }, { attr: { y: 100 }, ease: "none", duration: 1 });
-
-      ScrollTrigger.create({
-        trigger: root.current,
-        start: "top top",
-        end: () => `+=${window.innerHeight * 2.2}`,
-        pin: true,
-        scrub: 0.6,
-        animation: tl,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          const i = Math.min(STEPS.length - 1, Math.floor(self.progress * STEPS.length));
-          if (!steps[i].classList.contains("is-active")) activate(i);
-        },
+      const media = gsap.matchMedia();
+      media.add(FLAT, () => {
+        steps.forEach((s) => s.classList.add("is-active"));
+        gsap.set(liquid, { attr: { y: 130 } });
       });
-      activate(0);
+      media.add(PINNED, () => {
+        const activate = (i: number) => {
+          steps.forEach((s, j) => s.classList.toggle("is-active", j === i));
+          gsap.to(liquid, { attr: { fill: STEPS[i].fill }, duration: 0.6, ease: "power2.out" });
+        };
+
+        // The tumbler fills as you scroll through the four rituals.
+        const tl = gsap.timeline().fromTo(liquid, { attr: { y: 250 } }, { attr: { y: 100 }, ease: "none", duration: 1 });
+
+        ScrollTrigger.create({
+          trigger: root.current,
+          start: "top top",
+          end: () => `+=${window.innerHeight * 2.2}`,
+          pin: true,
+          scrub: 0.6,
+          animation: tl,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const i = Math.min(STEPS.length - 1, Math.floor(self.progress * STEPS.length));
+            if (!steps[i].classList.contains("is-active")) activate(i);
+          },
+        });
+        activate(0);
+      });
     },
     { scope: root },
   );
@@ -53,23 +56,24 @@ export default function Rituals() {
       id="rituals"
       ref={root}
       aria-labelledby="rituals-title"
-      className="relative grid min-h-svh grid-cols-[1.1fr_0.9fr] items-center gap-12 bg-teal px-[clamp(16px,4vw,56px)] py-16 text-cream max-md:grid-cols-1 max-md:content-center max-md:gap-3"
+      className="relative grid min-h-svh flat:min-h-0 grid-cols-[1.1fr_0.9fr] items-center gap-12 bg-teal px-[clamp(16px,4vw,56px)] py-[clamp(20px,6svh,64px)] text-cream max-md:grid-cols-1 max-md:content-center max-md:gap-3 max-md:py-5"
     >
       <div>
         <Tag tone="milk">How to use it</Tag>
-        <h2 id="rituals-title" className="display-type mt-4 mb-7 text-[clamp(2.4rem,5.6vw,5.2rem)] text-cream max-md:mt-3 max-md:mb-4">
+        <h2 id="rituals-title" className="display-type mt-4 mb-7 text-[clamp(2rem,5.6vw,5.2rem)] text-cream max-md:mt-3 max-md:mb-4">
           Four ways to <Marker className="text-turmeric">stir it in.</Marker>
         </h2>
         <ol className="m-0 grid max-w-[560px] list-none gap-1.5 p-0">
           {STEPS.map((s, i) => (
             <li
               key={s.title}
-              className="js-ritual grid grid-cols-[48px_1fr] gap-3 rounded-2xl px-[18px] py-4 opacity-45 transition-[opacity,background-color] duration-300 max-md:px-3 max-md:py-2.5 [&.is-active]:bg-milk/8 [&.is-active]:opacity-100"
+              className="js-ritual grid grid-cols-[48px_1fr] gap-3 rounded-2xl px-[18px] py-[min(16px,1.8svh)] opacity-60 transition-[opacity,background-color] duration-300 max-md:px-3 max-md:py-2 [&.is-active]:bg-milk/8 [&.is-active]:opacity-100"
             >
               <span className="pt-1.5 font-mono text-[13px] text-butter">0{i + 1}</span>
               <div>
                 <h3 className="font-display text-[28px] leading-[1.1] uppercase max-md:text-[22px]">{s.title}</h3>
-                <p className="text-[15px] text-butter">{s.body}</p>
+                {/* On a phone only the current step shows its text, so all four fit the screen. */}
+                <p className="text-[15px] text-butter max-md:min-h-[2lh] max-md:[.js-ritual:not(.is-active)_&]:sr-only">{s.body}</p>
               </div>
             </li>
           ))}
@@ -78,7 +82,7 @@ export default function Rituals() {
 
       <div aria-hidden="true" className="grid place-items-center max-md:-order-1">
         {/* A steel tumbler with the powder falling in */}
-        <svg viewBox="0 0 320 320" className="w-[min(440px,100%)] overflow-visible max-md:w-[min(220px,60%)]">
+        <svg viewBox="0 0 320 320" className="w-[min(440px,100%)] overflow-visible max-md:h-[min(23svh,220px)] max-md:w-auto flat:max-md:h-[180px]">
           <defs>
             <clipPath id="tumbler-inside">
               <path d="M78 80 h164 l-20 196 h-124 Z" />
