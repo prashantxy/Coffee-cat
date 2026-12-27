@@ -14,7 +14,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   poweredByHeader: false,
   partialPrefetching: true,
-  headers: async () => [{ source: "/(.*)", headers: securityHeaders }],
+  headers: async () => [
+    { source: "/(.*)", headers: securityHeaders },
+    // Photos and logos keep their file name when replaced, so browsers check for a new one after a day.
+    { source: "/assets/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+  ],
   turbopack: {
     rules: {
       "*.css": {
