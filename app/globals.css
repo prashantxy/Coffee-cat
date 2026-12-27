@@ -27,6 +27,14 @@
   }
 }
 
+/* Sections that hold still while you scroll need a tall enough screen. Otherwise
+   (a phone on its side, or reduced motion) they lie flat. Keep in step with FLAT in lib/gsap.ts. */
+@custom-variant flat {
+  @media (prefers-reduced-motion: reduce), (max-height: 499px) {
+    @slot;
+  }
+}
+
 @theme inline {
   --font-display: var(--font-anton);
   --font-marker: var(--font-permanent-marker);
@@ -97,6 +105,11 @@
 /* Zig-zag tear on the receipt's bottom edge */
 @utility receipt-tear {
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 20px 100%;
+}
+
+/* Blending the grain over a moving page is slow on phones and tablets. */
+@media (pointer: coarse) {
+  body::after { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
