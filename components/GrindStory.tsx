@@ -12,6 +12,9 @@ const STEPS = [
   { title: "Into the jar", body: "Straight in, lid on. No preservatives." },
 ];
 
+/** When each step takes over, on the timeline below: pestle arrives, then mortar lifts. */
+const STEP_STARTS = [0, 3, 6.2];
+
 export default function GrindStory() {
   const root = useRef<HTMLElement>(null);
   const anchor = useRef<HTMLDivElement>(null);
@@ -28,7 +31,7 @@ export default function GrindStory() {
       if (prefersReducedMotion()) return;
       const s = state.current;
       const steps = gsap.utils.toArray<HTMLElement>(".js-step");
-      gsap.set(steps.slice(1), { autoAlpha: 0, y: 40 });
+      gsap.set(steps.slice(1), { autoAlpha: 0, y: 12 });
 
       const tl = gsap.timeline({
         defaults: { ease: "none" },
@@ -42,10 +45,6 @@ export default function GrindStory() {
           invalidateOnRefresh: true,
         },
       });
-      const swap = (from: number, at: number) => {
-        tl.to(steps[from], { autoAlpha: 0, y: -40, duration: 0.4 }, at);
-        tl.to(steps[from + 1], { autoAlpha: 1, y: 0, duration: 0.4 }, at + 0.35);
-      };
       tl.to(s, { fall: 1, duration: 3 }, 0)
         .to(s, { pestle: 1, duration: 0.7, ease: "power2.out" }, 2.8)
         .to(s, { grind: 1, duration: 2.6 }, 3.4)
@@ -56,9 +55,27 @@ export default function GrindStory() {
         .to(s, { exit: 1, duration: 0.9, ease: "power2.inOut" }, 9.1)
         .to(s, { finish: 1, duration: 1.3, ease: "power1.inOut" }, 9.4)
         .to({}, { duration: 0.6 });
-      swap(0, 3);
-      swap(1, 6.1);
       tl.fromTo(".js-progress", { scaleX: 0 }, { scaleX: 1, duration: tl.duration() }, 0);
+
+      // The text runs on its own clock, not the scroll, so stopping between two steps never leaves it half faded.
+      let current = 0;
+      tl.eventCallback("onUpdate", () => {
+        const next = STEP_STARTS.findLastIndex((start) => tl.time() >= start);
+        if (next === current) return;
+        current = next;
+        steps.forEach((step, index) => {
+          const active = index === next;
+          gsap.to(step, {
+            autoAlpha: active ? 1 : 0,
+            y: active ? 0 : index < next ? -12 : 12,
+            duration: active ? 0.35 : 0.15,
+            delay: active ? 0.12 : 0,
+            ease: "power2.out",
+            overwrite: true,
+          });
+        });
+      });
+      return () => gsap.killTweensOf(steps);
     },
     { scope: root },
   );
