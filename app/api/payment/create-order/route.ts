@@ -34,7 +34,10 @@ export async function POST(request: Request) {
     const totals = calculateTotals(orderItems, discount);
 
     const orderNumber = newOrderNumber();
-    const gatewayOrder = await createRazorpayOrder(totals.total, orderNumber);
+    const gatewayOrder = await createRazorpayOrder(totals.total, orderNumber).catch((error) => {
+      console.error("[payment/create-order] Razorpay", error);
+      throw new HttpError(502, "Our payment partner is not responding. You have not been charged. Please try again in a few minutes.");
+    });
 
     const { data, error } = await createAdminClient()
       .from("orders")
