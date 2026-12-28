@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MAX_QUANTITY_PER_ITEM } from "@/lib/store-config";
+import { rupees } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import { btn } from "@/lib/ui";
 import { useCart } from "@/store/cart";
@@ -33,7 +34,7 @@ export default function BuyBox({ products }: { products: Product[] }) {
                   setQuantity(1);
                 }}
               />
-              {p.size ?? p.name}
+              {p.size ?? p.name} · <span className="tabular-nums">{rupees(p.price)}</span>
             </label>
           ))}
         </fieldset>

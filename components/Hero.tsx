@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, type ReactNode } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { btn } from "@/lib/ui";
 import AccountLink from "./shop/AccountLink";
@@ -20,7 +20,8 @@ const PULSES = [
   { x: "70%", y: "92%", s: 28, r: 50, speed: 0.9, kind: "pumpkin" },
 ] as const;
 
-export default function Hero() {
+/** prices and barPrices: loaded on the server. */
+export default function Hero({ prices, barPrices }: { prices: ReactNode; barPrices: ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const scene = useRef({ intro: 0, scroll: 0 });
 
@@ -68,6 +69,7 @@ export default function Hero() {
     <header ref={root} className="relative isolate min-h-svh overflow-hidden bg-cream">
       <div className="relative z-[3] flex flex-wrap justify-center gap-3.5 bg-maroon px-[clamp(16px,4vw,56px)] py-2 font-mono text-xs uppercase tracking-[0.12em] text-milk">
         <span>Get 5% off your first jar of Daily Nourish.</span>
+        <span className="font-bold normal-case tabular-nums">{barPrices}</span>
         <a href="#shop" className="-my-2 py-2 font-bold">Shop now →</a>
       </div>
 
@@ -126,6 +128,7 @@ export default function Hero() {
             A wholesome blend of roasted nuts, seeds and cereals. Stir it into your morning glass of
             milk, blend it into smoothies, or fold it into sweets. No preservatives, no fuss.
           </p>
+          <div className="js-fade mt-6 min-h-9 text-pine">{prices}</div>
           <div className="js-fade mt-7 flex flex-wrap gap-3">
             <a href="#shop" className={`${btn.solid} max-[520px]:flex-[1_1_100%]`}>Shop the blend</a>
             <a href="#rituals" className={`${btn.ghost} max-[520px]:flex-[1_1_100%]`}>How to use it →</a>
