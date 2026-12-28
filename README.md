@@ -108,6 +108,7 @@ Without Supabase settings the landing page still works, and the shop section sho
 - `lib/three/hero-scene.ts` and `grind-scene.ts`: GSAP changes a small state object on scroll, and the scene reads it on each frame.
 - `components/Scene3D.tsx`: loads a scene when needed, with a jar photo as the hero's fallback.
 - Visitors who prefer reduced motion get still versions.
+- Phones get still artwork and never download the 3D code (`LITE` in `lib/gsap.ts`).
 
 ### Security
 

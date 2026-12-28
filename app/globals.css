@@ -28,14 +28,28 @@
 }
 
 /* Sections that hold still while you scroll need a tall enough screen. Otherwise
-   (a phone on its side, or reduced motion) they lie flat. Keep in step with FLAT in lib/gsap.ts. */
+   (a phone on its side, or reduced motion) they lie flat. The opposite of PINNED in lib/gsap.ts. */
 @custom-variant flat {
   @media (prefers-reduced-motion: reduce), (max-height: 499px) {
     @slot;
   }
 }
 
-/* A phone where the card stack holds still: PINNED and PHONE in lib/gsap.ts. */
+/* Like flat, but on every phone too, for sections where holding still is too heavy there. CALM in lib/gsap.ts. */
+@custom-variant calm {
+  @media (prefers-reduced-motion: reduce), (max-height: 499px), (width < 48rem) {
+    @slot;
+  }
+}
+
+/* Phones, either way up: still artwork instead of 3D and shaders. LITE in lib/gsap.ts. */
+@custom-variant lite {
+  @media (width < 48rem), ((max-height: 499px) and (pointer: coarse)) {
+    @slot;
+  }
+}
+
+/* A phone where the cards stack as you scroll: PINNED and PHONE in lib/gsap.ts. */
 @custom-variant phone-stack {
   @media (width < 48rem) and (min-height: 500px) and (prefers-reduced-motion: no-preference) {
     @slot;

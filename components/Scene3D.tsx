@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { prefersReducedMotion } from "@/lib/gsap";
+import { LITE, prefersReducedMotion } from "@/lib/gsap";
 
 /**
  * Loads a 3D scene in the browser, after the page has rendered. The fallback
- * shows until it is ready, and stays if the device has no WebGL.
+ * shows until it is ready, and stays on phones and on devices without WebGL.
  * `mount` must be stable: define it outside the component or memoise it.
  */
 export default function Scene3D({
@@ -25,19 +25,32 @@ export default function Scene3D({
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    let gone = false;
-    let dispose: (() => void) | undefined;
-    mount(host.current!, prefersReducedMotion())
-      .then((cleanup) => {
-        if (gone) return cleanup();
-        dispose = cleanup;
-        setReady(true);
-      })
-      .catch((error) => console.warn("3D scene not available", error));
+    const lite = window.matchMedia(LITE);
+    let stop = () => {};
+    const update = () => {
+      stop();
+      stop = () => {};
+      if (lite.matches) return; // Phones never download the 3D code.
+      let gone = false;
+      let dispose: (() => void) | undefined;
+      mount(host.current!, prefersReducedMotion())
+        .then((cleanup) => {
+          if (gone) return cleanup();
+          dispose = cleanup;
+          setReady(true);
+        })
+        .catch((error) => console.warn("3D scene not available", error));
+      stop = () => {
+        gone = true;
+        dispose?.();
+        setReady(false);
+      };
+    };
+    update();
+    lite.addEventListener("change", update);
     return () => {
-      gone = true;
-      dispose?.();
-      setReady(false);
+      lite.removeEventListener("change", update);
+      stop();
     };
   }, [mount]);
 

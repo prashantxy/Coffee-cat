@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useRef, type ReactNode } from "react";
-import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, LITE, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { btn } from "@/lib/ui";
 import AccountLink from "./shop/AccountLink";
 import CartButton from "./shop/CartButton";
 import Logo from "./Logo";
 import Scene3D from "./Scene3D";
-import { JarArt, Marker, Pulse, Tag } from "./Art";
+import { JarArt, JarStill, Marker, Pulse, Tag } from "./Art";
 
 const PULSES = [
   { x: "8%", y: "14%", s: 54, r: -30, speed: 1.4, kind: "split" },
@@ -47,6 +47,8 @@ export default function Hero({ prices, barPrices }: { prices: ReactNode; barPric
         .from(".js-line > span", { yPercent: 110, stagger: 0.12 })
         .from(".js-fade", { y: 20, opacity: 0, stagger: 0.08, duration: 0.9 }, 0.35)
         .from(".js-pulse", { y: -60, opacity: 0, rotate: "+=90", stagger: 0.05, duration: 1.4 }, 0.2);
+
+      if (window.matchMedia(LITE).matches) return; // Phones keep the entrance, without the parallax.
 
       const scrub = { trigger: root.current, start: "top top", end: "bottom top", scrub: true };
       // Parallax: each grain drifts at its own speed while the 3D jar turns and its grains rain down.
@@ -149,11 +151,16 @@ export default function Hero({ prices, barPrices }: { prices: ReactNode; barPric
         <div className="relative max-md:-mx-4">
           <Scene3D
             mount={mount}
-            label="The Daily Nourish jar turning in the air, with roasted gram, almonds and seeds circling it"
-            className="pointer-events-none relative h-[min(680px,78svh)] w-full max-md:h-[min(480px,70svh)]"
+            label="The Daily Nourish jar with roasted gram, almonds and seeds around it"
+            className="pointer-events-none relative h-[min(680px,78svh)] w-full max-md:h-[min(420px,60svh)]"
             // Larger than its column and faded at the rim, so no grain is cut off.
             hostClassName="-inset-x-[16%] -inset-y-[15%] [mask-image:radial-gradient(closest-side,#000_72%,transparent)]"
-            fallback={<JarArt className="absolute inset-[14%] m-auto h-[72%]" />}
+            fallback={
+              <>
+                <JarArt className="absolute inset-[14%] m-auto h-[72%] lite:hidden" />
+                <JarStill lazy={false} className="hidden h-full lite:block" />
+              </>
+            }
           />
           <p aria-hidden="true" className="pointer-events-none absolute right-[4%] bottom-[2%] -rotate-6 text-lg max-md:hidden">
             <Marker>Scroll to spin</Marker>

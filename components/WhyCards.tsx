@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 import { gsap, PHONE, PINNED, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { linkArrow } from "@/lib/ui";
 import { JarPair, Marker, Pulse, Tag } from "./Art";
@@ -9,18 +9,18 @@ type Card = { chip: string; title: string; body: string; media: ReactNode };
 
 const panel =
   "absolute inset-0 grid place-content-center text-center text-cream bg-teal bg-[radial-gradient(circle_at_30%_20%,color-mix(in_oklab,var(--color-lagoon)_80%,transparent),transparent_60%)]";
-const photo = "block size-full object-cover outline outline-1 -outline-offset-1 outline-black/10";
+const photo = "absolute inset-0 block size-full object-cover outline outline-1 -outline-offset-1 outline-black/10";
 
 function Stat({ value, unit, note }: { value: string; unit: string; note: string }) {
   return (
     <div className={panel}>
-      <Pulse kind="split" className="absolute top-[10%] left-[10%] w-[70px] -rotate-[24deg] opacity-90" />
-      <Pulse kind="almond" className="absolute right-[12%] bottom-[8%] w-[90px] rotate-40 opacity-90" />
-      <span className="font-display text-[clamp(3.5rem,min(11vw,11svh),9rem)] leading-[0.9]">
+      <Pulse kind="split" className="absolute top-[10%] left-[10%] w-[70px] max-md:left-[6%] max-md:w-[44px] -rotate-[24deg] opacity-90" />
+      <Pulse kind="almond" className="absolute right-[12%] bottom-[8%] w-[90px] max-md:right-[6%] max-md:bottom-[5%] max-md:w-[50px] rotate-40 opacity-90" />
+      <span className="relative font-display text-[clamp(3.5rem,min(11vw,11svh),9rem)] leading-[0.9]">
         {value}
         <small className="ml-1 text-[0.4em]">{unit}</small>
       </span>
-      <span className="mt-2.5 font-mono text-[13px] uppercase tracking-[0.14em]">{note}</span>
+      <span className="relative mt-2.5 font-mono text-[13px] uppercase tracking-[0.14em]">{note}</span>
     </div>
   );
 }
@@ -85,15 +85,34 @@ export default function WhyCards() {
     () => gsap.matchMedia().add({ pinned: PINNED, phone: PHONE }, (context) => {
       const { pinned, phone } = context.conditions as { pinned: boolean; phone: boolean };
       if (!pinned) return;
+      // Load the photos before the section arrives, so none is decoded in the middle of a swipe.
+      ScrollTrigger.create({
+        trigger: root.current,
+        start: "top 250%",
+        once: true,
+        onEnter: () => root.current?.querySelectorAll("img").forEach((img) => {
+          img.loading = "eager";
+          img.decode().catch(() => {});
+        }),
+      });
+
       const cards = gsap.utils.toArray<HTMLElement>(".js-card");
+      if (phone) {
+        // The browser stacks the cards (sticky). This only dims and shrinks each one as the next slides over it.
+        cards.slice(0, -1).forEach((card, i) => {
+          gsap.timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: { trigger: cards[i + 1], start: "top 55%", end: "top 15%", scrub: true },
+          })
+            .to(card, { scale: 0.95, transformOrigin: "50% 0%" }, 0)
+            .to(card.querySelector(".js-shade"), { opacity: 0.3 }, 0);
+        });
+        return;
+      }
+
       const total = cards.length;
-      // A phone has no room for tilted corners, so there the cards sit straight, in even steps.
-      const tilt = (i: number) => (phone ? 0 : TILTS[i]);
-      // On a phone only three cards show behind the front one. Deeper ones hide exactly behind the third.
-      const depth = (d: number) => (phone ? Math.min(d, 3) : d);
-      const peek = phone ? 10 : 0;
-      gsap.set(cards, { rotate: tilt });
-      gsap.set(cards.slice(1), { xPercent: 120, yPercent: phone ? 0 : 8, rotate: (i) => tilt(i + 1) + (phone ? 5 : 10) });
+      gsap.set(cards, { rotate: (i) => TILTS[i] });
+      gsap.set(cards.slice(1), { xPercent: 120, yPercent: 8, rotate: (i) => TILTS[i + 1] + 10 });
 
       // Under a finger the cards must keep up, so they follow closely and evenly. A mouse wheel moves in jumps, which need smoothing.
       const touch = window.matchMedia("(pointer: coarse)").matches;
@@ -102,12 +121,11 @@ export default function WhyCards() {
         const at = i * 1.2;
         const behind = cards.slice(0, i + 1);
         // Incoming card sweeps in from the right and settles on its tilt…
-        tl.to(card, { xPercent: 0, yPercent: 0, rotate: tilt(i + 1) }, at);
+        tl.to(card, { xPercent: 0, yPercent: 0, rotate: TILTS[i + 1] }, at);
         // …while the stack behind it is pushed back like papers on a table.
         tl.to(behind, {
-          scale: (j) => 1 - depth(i + 1 - j) * 0.05,
-          yPercent: (j) => -depth(i + 1 - j) * 5,
-          y: (j) => -depth(i + 1 - j) * peek,
+          scale: (j) => 1 - (i + 1 - j) * 0.05,
+          yPercent: (j) => -(i + 1 - j) * 5,
         }, at);
         tl.to(behind.map((c) => c.querySelector(".js-shade")), { opacity: (j) => Math.min(0.5, (i + 1 - j) * 0.16) }, at);
       });
@@ -130,24 +148,15 @@ export default function WhyCards() {
           counter.current.textContent = pad(idx);
         },
       });
-      // Load the photos before the section arrives, so none is decoded in the middle of a swipe.
-      ScrollTrigger.create({
-        trigger: root.current,
-        start: "top 250%",
-        once: true,
-        onEnter: () => root.current?.querySelectorAll("img").forEach((img) => {
-          img.loading = "eager";
-          img.decode().catch(() => {});
-        }),
-      });
     }),
     { scope: root },
   );
 
   return (
-    // The tall section is the scroll distance. The browser holds the inner part still (sticky), which stays smooth on phones.
-    <section id="why" ref={root} className="relative h-[650svh] max-md:h-[560svh] flat:h-auto">
-      <div className="sticky top-0 grid min-h-svh grid-rows-[auto_1fr] overflow-hidden px-[clamp(16px,4vw,56px)] pt-16 pb-10 max-md:h-svh max-md:pt-6 max-md:pb-5 flat:static flat:h-auto flat:min-h-0">
+    // The tall section is the scroll distance, and the browser holds the inner part still (sticky).
+    // On phones nothing is held: the page scrolls normally and each card sticks near the top, over the one before.
+    <section id="why" ref={root} className="relative h-[650svh] max-md:h-auto flat:h-auto">
+      <div className="sticky top-0 grid min-h-svh grid-rows-[auto_1fr] overflow-hidden px-[clamp(16px,4vw,56px)] pt-16 pb-10 max-md:static max-md:min-h-0 max-md:overflow-visible max-md:pb-14 flat:static flat:h-auto flat:min-h-0">
         <div className="mx-auto grid w-full max-w-[1440px] grid-cols-[1fr_auto] items-end gap-x-6 gap-y-3">
           <div className="col-span-full justify-self-start">
             <Tag>Why Daily Nourish</Tag>
@@ -155,18 +164,17 @@ export default function WhyCards() {
           <h2 className="display-type text-[clamp(2rem,6vw,5.6rem)] text-cream">
             Built for <Marker className="text-turmeric">every morning.</Marker>
           </h2>
-          <p aria-hidden="true" className="font-mono text-sm whitespace-nowrap tracking-[0.1em] text-butter tabular-nums flat:hidden">
+          <p aria-hidden="true" className="font-mono text-sm whitespace-nowrap tracking-[0.1em] text-butter tabular-nums max-md:hidden flat:hidden">
             <span ref={counter}>01</span> / {pad(CARDS.length)}
           </p>
         </div>
 
-        {/* On phones all cards share the list's two rows, so the photo and text meet at the same height on each. */}
-        <ol className="relative mx-auto mt-8 min-h-[min(64vh,520px)] w-[min(1000px,100%)] list-none p-0 max-md:mt-10 max-md:min-h-0 phone-stack:grid phone-stack:grid-cols-[minmax(0,1fr)] phone-stack:grid-rows-[minmax(0,1fr)_auto] md:max-lg:[@media(min-height:500px)]:max-h-[620px] flat:grid flat:min-h-0 flat:gap-6">
+        <ol className="relative mx-auto mt-8 min-h-[min(64vh,520px)] w-[min(1000px,100%)] list-none p-0 max-md:min-h-0 phone-stack:flex phone-stack:flex-col phone-stack:gap-5 md:max-lg:[@media(min-height:500px)]:max-h-[620px] flat:grid flat:min-h-0 flat:gap-6">
           {CARDS.map((c, i) => (
             <li
               key={c.chip}
-              style={{ zIndex: i + 1 }}
-              className="js-card absolute inset-0 phone-stack:relative phone-stack:inset-auto phone-stack:col-start-1 phone-stack:row-span-2 phone-stack:row-start-1 phone-stack:grid-rows-subgrid grid origin-bottom grid-cols-[0.9fr_1.1fr] rounded-[28px] bg-cream text-ink shadow-[0_30px_60px_-24px_rgb(0_0_0/0.6)] pointer-coarse:shadow-[0_8px_20px_-8px_rgb(0_0_0/0.5)] will-change-transform max-md:grid-cols-1 flat:relative flat:inset-auto flat:max-md:grid-rows-[220px_auto]"
+              style={{ zIndex: i + 1, "--i": i, "--after": CARDS.length - 1 - i } as CSSProperties}
+              className="js-card absolute inset-0 phone-stack:sticky phone-stack:inset-auto phone-stack:top-[calc(16px+var(--i)*12px)] phone-stack:mb-[calc(var(--after)*12px)] phone-stack:min-h-[min(540px,calc(100svh-110px))] phone-stack:grid-rows-[minmax(120px,1fr)_auto] grid origin-bottom grid-cols-[0.9fr_1.1fr] rounded-[28px] bg-cream text-ink shadow-[0_30px_60px_-24px_rgb(0_0_0/0.6)] pointer-coarse:shadow-[0_8px_20px_-8px_rgb(0_0_0/0.5)] will-change-transform max-md:grid-cols-1 flat:relative flat:inset-auto flat:max-md:grid-rows-[220px_auto]"
             >
               <div className="relative overflow-hidden rounded-l-[28px] bg-teal max-md:rounded-t-[28px] max-md:rounded-b-none">{c.media}</div>
               <div className="flex flex-col gap-[18px] p-[clamp(20px,4vw,48px)] max-md:gap-2.5">

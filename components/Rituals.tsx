@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, FLAT, PINNED, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, CALM, MOVING, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { Marker, Tag } from "./Art";
 
 const STEPS = [
@@ -19,11 +19,11 @@ export default function Rituals() {
       const steps = gsap.utils.toArray<HTMLElement>(".js-ritual");
       const liquid = root.current!.querySelector<SVGRectElement>(".js-liquid")!;
       const media = gsap.matchMedia();
-      media.add(FLAT, () => {
+      media.add(CALM, () => {
         steps.forEach((s) => s.classList.add("is-active"));
         gsap.set(liquid, { attr: { y: 130 } });
       });
-      media.add(PINNED, () => {
+      media.add(MOVING, () => {
         const activate = (i: number) => {
           steps.forEach((s, j) => s.classList.toggle("is-active", j === i));
           gsap.to(liquid, { attr: { fill: STEPS[i].fill }, duration: 0.6, ease: "power2.out" });
@@ -56,7 +56,7 @@ export default function Rituals() {
       id="rituals"
       ref={root}
       aria-labelledby="rituals-title"
-      className="relative grid min-h-svh flat:min-h-0 grid-cols-[1.1fr_0.9fr] items-center gap-12 bg-teal px-[clamp(16px,4vw,56px)] py-[clamp(20px,6svh,64px)] text-cream max-md:grid-cols-1 max-md:content-center max-md:gap-3 max-md:py-5"
+      className="relative grid min-h-svh calm:min-h-0 grid-cols-[1.1fr_0.9fr] items-center gap-12 bg-teal px-[clamp(16px,4vw,56px)] py-[clamp(20px,6svh,64px)] text-cream max-md:grid-cols-1 max-md:content-center max-md:gap-3 max-md:py-5"
     >
       <div>
         <Tag tone="milk">How to use it</Tag>
@@ -82,7 +82,7 @@ export default function Rituals() {
 
       <div aria-hidden="true" className="grid place-items-center max-md:-order-1">
         {/* A steel tumbler with the powder falling in */}
-        <svg viewBox="0 0 320 320" className="w-[min(440px,100%)] overflow-visible max-md:h-[min(23svh,220px)] max-md:w-auto flat:max-md:h-[180px]">
+        <svg viewBox="0 0 320 320" className="w-[min(440px,100%)] overflow-visible max-md:h-[min(23svh,220px)] max-md:w-auto calm:max-md:h-[180px]">
           <defs>
             <clipPath id="tumbler-inside">
               <path d="M78 80 h164 l-20 196 h-124 Z" />
@@ -93,7 +93,7 @@ export default function Rituals() {
               <stop offset="1" stopColor="#b9c9c7" />
             </linearGradient>
           </defs>
-          <g fill="none" stroke="#f4c93c" strokeLinecap="round" className="animate-sift">
+          <g fill="none" stroke="#f4c93c" strokeLinecap="round" className="animate-sift lite:animate-none">
             <path d="M160 -30 V200" strokeWidth="5" strokeDasharray="1 13" />
             <path d="M150 -20 V200" strokeWidth="4" strokeDasharray="1 27" />
             <path d="M171 -24 V200" strokeWidth="4" strokeDasharray="1 27" />

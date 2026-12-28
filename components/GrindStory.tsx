@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useRef } from "react";
-import { gsap, FLAT, PINNED, useGSAP } from "@/lib/gsap";
+import { gsap, CALM, MOVING, useGSAP } from "@/lib/gsap";
 import type { GrindState } from "@/lib/three/grind-scene";
-import { Marker, Tag } from "./Art";
+import { JarStill, Marker, Tag } from "./Art";
 import Scene3D from "./Scene3D";
 
 const STEPS = [
@@ -30,10 +30,10 @@ export default function GrindStory() {
     () => {
       const media = gsap.matchMedia();
       const s = state.current;
-      media.add(FLAT, () => {
+      media.add(CALM, () => {
         Object.assign(s, { fall: 1, pestle: 0, grind: 1, jar: 1, tip: 1, pour: 1, exit: 1, finish: 1 });
       });
-      media.add(PINNED, () => {
+      media.add(MOVING, () => {
         Object.assign(s, { fall: 0, pestle: 0, grind: 0, jar: 0, tip: 0, pour: 0, exit: 0, finish: 0 });
         const steps = gsap.utils.toArray<HTMLElement>(".js-step");
         gsap.set(steps.slice(1), { autoAlpha: 0, y: 12 });
@@ -93,16 +93,16 @@ export default function GrindStory() {
     <section
       ref={root}
       aria-labelledby="grind-title"
-      className="relative h-svh min-h-[500px] overflow-hidden bg-teal text-cream flat:h-auto flat:md:min-h-[640px]"
+      className="relative h-svh min-h-[500px] overflow-hidden bg-teal text-cream lite:bg-[linear-gradient(transparent_calc(100%-84px),var(--color-lagoon)_0)] calm:h-auto calm:md:min-h-[640px]"
     >
       <Scene3D
         mount={mount}
         label="Roasted gram, nuts and seeds fall into a stone mortar, are ground to powder and fill the Daily Nourish jar"
-        className="absolute inset-0"
+        className="absolute inset-0 lite:hidden"
         // The scene sets --floor, so the line always meets the middle of the platform.
         hostClassName="inset-0 bg-[linear-gradient(180deg,transparent_var(--floor,80%),var(--color-lagoon)_var(--floor,80%))] max-md:[mask-image:linear-gradient(transparent_calc(var(--top,0px)-24px),#000_calc(var(--top,0px)+24px))]"
       />
-      <div className="pointer-events-none relative mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_1.15fr] items-center gap-[clamp(24px,4vw,64px)] px-[clamp(16px,4vw,56px)] py-10 flat:min-h-[inherit] max-md:grid-cols-1 max-md:grid-rows-[auto_minmax(0,1fr)] max-md:gap-4 max-md:py-6 flat:max-md:grid-rows-[auto_320px]">
+      <div className="pointer-events-none relative mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_1.15fr] items-center gap-[clamp(24px,4vw,64px)] px-[clamp(16px,4vw,56px)] py-10 calm:min-h-[inherit] max-md:grid-cols-1 max-md:grid-rows-[auto_minmax(0,1fr)] max-md:gap-4 max-md:py-6 calm:max-md:grid-rows-[auto_320px]">
         <div className="md:pb-[9svh]">
           <Tag tone="milk">How it is made</Tag>
           <h2 id="grind-title" className="display-type mt-5 text-cream">
@@ -110,20 +110,22 @@ export default function GrindStory() {
             <span className="-ml-[0.035em] block">From gram</span>
             <Marker className="block text-turmeric">to jar.</Marker>
           </h2>
-          <ol className="mt-8 grid max-w-[420px] list-none p-0 flat:gap-6 max-md:mt-4">
+          <ol className="mt-8 grid max-w-[420px] list-none p-0 calm:gap-6 max-md:mt-4">
             {STEPS.map((step, i) => (
-              <li key={step.title} className="js-step col-start-1 row-start-1 flat:col-auto flat:row-auto">
+              <li key={step.title} className="js-step col-start-1 row-start-1 calm:col-auto calm:row-auto">
                 <p className="font-mono text-xs uppercase tracking-[0.14em]">Step {i + 1} of {STEPS.length}</p>
                 <h3 className="mt-2 font-display text-4xl leading-none text-turmeric uppercase max-md:text-2xl">{step.title}</h3>
                 <p className="mt-3 max-md:mt-2">{step.body}</p>
               </li>
             ))}
           </ol>
-          <div aria-hidden="true" className="mt-8 h-1 max-w-[420px] overflow-hidden rounded-full bg-cream/25 flat:hidden max-md:mt-4">
+          <div aria-hidden="true" className="mt-8 h-1 max-w-[420px] overflow-hidden rounded-full bg-cream/25 calm:hidden max-md:mt-4">
             <div className="js-progress h-full origin-left bg-turmeric" />
           </div>
         </div>
-        <div ref={anchor} className="h-full min-h-0" />
+        <div ref={anchor} className="h-full min-h-0">
+          <JarStill className="hidden h-full lite:block" />
+        </div>
       </div>
     </section>
   );
