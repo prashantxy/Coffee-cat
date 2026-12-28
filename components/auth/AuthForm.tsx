@@ -94,6 +94,12 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       <button type="submit" disabled={busy} className={`${btn.solid} cursor-pointer disabled:opacity-60`}>
         {busy ? COPY[mode].busy : COPY[mode].submit}
       </button>
+      {mode === "signup" && (
+        <p className="text-sm text-ink/70">
+          By creating an account, you agree to our <Link href="/terms" target="_blank" className="underline underline-offset-4">terms</Link> and{" "}
+          <Link href="/privacy" target="_blank" className="underline underline-offset-4">privacy policy</Link>.
+        </p>
+      )}
       {mode === "login" && (
         <div className="flex flex-wrap justify-between gap-3 text-sm">
           <Link href="/forgot-password" className={link}>Forgot password?</Link>

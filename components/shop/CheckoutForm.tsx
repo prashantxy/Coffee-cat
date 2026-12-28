@@ -202,6 +202,10 @@ export default function CheckoutForm({
         <button type="submit" disabled={busy !== null || unavailable.length > 0} className={`${btn.solid} cursor-pointer disabled:cursor-not-allowed disabled:opacity-60`}>
           Pay <span className="font-sans text-base">{rupees(totals.total)}</span>
         </button>
+        <p className="text-sm text-ink/70">
+          By paying, you agree to our <Link href="/terms" target="_blank" className="underline underline-offset-4">terms</Link> and{" "}
+          <Link href="/refunds" target="_blank" className="underline underline-offset-4">refund policy</Link>.
+        </p>
         <p role="status" className="text-sm text-ink/70">{busy ?? "Payment is handled securely by Razorpay."}</p>
       </section>
     </form>

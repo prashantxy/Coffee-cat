@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Pulse, TornEdge } from "./Art";
+import { POLICY_LINKS } from "./shop/PolicyPage";
 
 const heading = "mb-2.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-turmeric";
 
@@ -46,7 +47,14 @@ export default function Footer() {
           <p className="mt-2.5 font-mono text-xs opacity-70">FSSAI Reg. No. 22726578000403</p>
         </div>
       </div>
-      <p className="mx-auto mt-10 max-w-[1328px] font-mono text-xs opacity-60">
+      <nav aria-label="Policies" className="mx-auto mt-8 max-w-[1328px] border-t border-cream/15 pt-5">
+        <ul className="flex flex-wrap gap-x-6 text-[15px]">
+          {POLICY_LINKS.map(({ href, label }) => (
+            <li key={href}><Link href={href} className="inline-block py-2 underline underline-offset-4">{label}</Link></li>
+          ))}
+        </ul>
+      </nav>
+      <p className="mx-auto mt-6 max-w-[1328px] font-mono text-xs opacity-60">
         © 2026 Srivats Wellness &amp; Lifestyle · Images for illustrative purposes only
       </p>
     </footer>
