@@ -127,6 +127,8 @@ Without Supabase settings the landing page still works, and the shop section sho
 | Backup prices shown when the database is unreachable | `LIST_PRICES` in `lib/store-config.ts` |
 | Coupons | `/admin/coupons` |
 | Delivery charge, free delivery limit, support contact | `lib/store-config.ts` |
+| Refund and delivery times on the policy pages | `POLICY` in `lib/store-config.ts` |
+| Policy wording | `app/(shop)/refunds`, `shipping`, `terms`, `privacy` |
 | Colours | `app/globals.css` |
 | Email wording | `lib/email/templates.ts` |
 | Tables and database rules | `supabase/schema.sql`, then run it again |
@@ -167,7 +169,7 @@ Only the unit tests are in this repo.
 - [ ] Enter stock and create the admin account
 - [ ] Decide the 5% offer. The site advertises it, but no coupon exists
 - [ ] Set the delivery charge, now ₹0 as a placeholder
-- [ ] Add privacy, terms, refund and shipping pages
+- [ ] Have the client confirm the policy pages, and the numbers in `POLICY` in `lib/store-config.ts`
 - [ ] Razorpay: business approval, live keys, and a webhook to `/api/payment/webhook` for `payment.captured`, `payment.failed` and `refund.processed`
 - [ ] Resend: verify the domain and set `EMAIL_FROM`
 - [ ] Supabase Auth: set the live site and redirect URLs, and use Resend for sign-up emails
