@@ -49,9 +49,9 @@
   }
 }
 
-/* A phone where the cards stack as you scroll: PINNED and PHONE in lib/gsap.ts. */
-@custom-variant phone-stack {
-  @media (width < 48rem) and (min-height: 500px) and (prefers-reduced-motion: no-preference) {
+/* Where the why cards stack as you scroll: the opposite of flat. PINNED in lib/gsap.ts. */
+@custom-variant stack {
+  @media (min-height: 500px) and (prefers-reduced-motion: no-preference) {
     @slot;
   }
 }
