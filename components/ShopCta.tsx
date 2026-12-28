@@ -50,9 +50,6 @@ export default function ShopCta({ children }: { children: ReactNode }) {
           </p>
           {/* GSAP animates this wrapper, because the price inside streams in and hydrates later. */}
           <div>{children}</div>
-          <a href="https://srivats.life" className="py-2.5 font-mono text-sm underline underline-offset-4">
-            Visit srivats.life →
-          </a>
         </div>
 
         <div className="relative grid min-w-0 grid-cols-[minmax(0,1fr)] place-items-center">

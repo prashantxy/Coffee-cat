@@ -20,7 +20,6 @@ export default function Footer() {
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img loading="lazy" src="/assets/logo.svg" alt="Srivats Wellness & Lifestyle" width={1984} height={2132} className="mb-4 h-32 w-auto rounded-2xl bg-milk p-3" />
-          <p>Explore offers, recipes and the community at srivats.life.</p>
         </div>
         <div>
           <h3 className={heading}>Manufactured &amp; marketed by</h3>
