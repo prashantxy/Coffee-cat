@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import PriceList, { PriceLine } from "@/components/shop/PriceList";
 import ProductOffer from "@/components/shop/ProductOffer";
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
@@ -15,7 +16,18 @@ import { TornEdge } from "@/components/Art";
 export default function Home() {
   return (
     <>
-      <Hero />
+      <Hero
+        barPrices={
+          <Suspense fallback="Loading prices…">
+            <PriceLine />
+          </Suspense>
+        }
+        prices={
+          <Suspense fallback={<p role="status">Loading prices…</p>}>
+            <PriceList />
+          </Suspense>
+        }
+      />
       <main>
         <Marquee />
         <div className="relative mt-[70px] bg-pine pb-[60px] text-cream">

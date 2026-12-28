@@ -123,6 +123,7 @@ Without Supabase settings the landing page still works, and the shop section sho
 | To change | Go to |
 |---|---|
 | Price, MRP, stock, on or off sale | `/admin/products` |
+| Backup prices shown when the database is unreachable | `LIST_PRICES` in `lib/store-config.ts` |
 | Coupons | `/admin/coupons` |
 | Delivery charge, free delivery limit, support contact | `lib/store-config.ts` |
 | Colours | `app/globals.css` |

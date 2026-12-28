@@ -7,6 +7,12 @@ export const STORE = {
   fssai: "22726578000403",
 };
 
+/** Shown only when products cannot be loaded. Keep in step with /admin/products, which sets what customers pay. */
+export const LIST_PRICES = [
+  { size: "250g", price: 349 },
+  { size: "500g", price: 559 },
+];
+
 // PLACEHOLDER: free shipping until the real charge is decided.
 export const SHIPPING_FEE: number = 0;
 /** Orders with a subtotal at or above this ship free. null = never free. */
