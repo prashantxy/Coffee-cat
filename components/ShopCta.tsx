@@ -37,7 +37,7 @@ export default function ShopCta({ children }: { children: ReactNode }) {
       aria-labelledby="shop-title"
       className="relative grid min-h-svh items-center overflow-hidden bg-pine text-milk"
     >
-      <ShaderCanvas className="absolute inset-0 block size-full" label="Golden powder drifting across deep teal" />
+      <ShaderCanvas className="absolute inset-0 block size-full bg-[radial-gradient(circle_at_75%_70%,var(--color-teal),transparent_65%)]" label="Golden powder drifting across deep teal" />
       <div className="relative mx-auto grid w-full max-w-[1440px] grid-cols-[1.1fr_0.9fr] items-center gap-12 px-[clamp(16px,4vw,56px)] py-[100px] max-md:py-16 max-md:grid-cols-1">
         <div className="js-copy grid min-w-0 justify-items-start gap-[22px]">
           <Tag>Shop</Tag>

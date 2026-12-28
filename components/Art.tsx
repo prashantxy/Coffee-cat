@@ -87,6 +87,25 @@ export function JarArt({ size = "500", className = "", lazy = false }: { size?: 
   );
 }
 
+const GRAINS = [
+  { kind: "split", place: "top-[12%] left-[14%] w-9 -rotate-30" },
+  { kind: "almond", place: "top-[8%] right-[16%] w-10 rotate-30" },
+  { kind: "pumpkin", place: "top-[42%] left-[6%] w-7 rotate-12" },
+  { kind: "whole", place: "top-[46%] right-[7%] w-9 rotate-20" },
+  { kind: "almond", place: "bottom-[14%] left-[15%] w-10 -rotate-45" },
+  { kind: "split", place: "bottom-[10%] right-[15%] w-9 rotate-45" },
+] as const;
+
+/** The jar with grains around it. Phones show this in place of the 3D scenes. */
+export function JarStill({ className = "", lazy = true }: { className?: string; lazy?: boolean }) {
+  return (
+    <div className={`relative ${className}`}>
+      {GRAINS.map(({ kind, place }) => <Pulse key={place} kind={kind} className={`absolute ${place}`} />)}
+      <JarArt lazy={lazy} className="absolute inset-0 m-auto h-full w-auto" />
+    </div>
+  );
+}
+
 /** Both sizes standing side by side. Set the height on the wrapper. */
 export function JarPair({ className = "" }: { className?: string }) {
   return (

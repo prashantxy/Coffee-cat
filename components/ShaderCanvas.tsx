@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { LITE } from "@/lib/gsap";
 
 const VERT = `
 attribute vec2 aPos;
@@ -77,6 +78,7 @@ export default function ShaderCanvas({
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    if (window.matchMedia(LITE).matches) return; // The gradient behind the canvas stays.
     const canvas = ref.current!;
     const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
     if (!gl) return;
