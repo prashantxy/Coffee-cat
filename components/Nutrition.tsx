@@ -5,16 +5,18 @@ import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { Marker, Tag } from "./Art";
 
 const ROWS: [string, number, number, string, string?][] = [
-  ["Energy", 394.5, 98.63, "4.93", "kcal"],
-  ["Protein", 14.4, 3.6, "6.67"],
-  ["Carbohydrates", 73.2, 18.3, "–"],
-  ["Total sugar", 4.71, 1.18, "–"],
-  ["Added sugar", 2.55, 0.64, "1.28"],
+  ["Energy", 456.9, 114.22, "5.71", "kcal"],
+  ["Protein", 18.94, 4.73, "8.77"],
+  ["Carbohydrates", 48.8, 12.2, "–"],
+  ["Total sugar", 12.37, 3.09, "–"],
+  ["Added sugar", 10.21, 2.55, "5.11"],
   ["Dietary fibre", 10.8, 2.7, "9.00"],
-  ["Total fat", 4.91, 1.23, "1.83"],
+  ["Total fat", 22.91, 5.72, "8.55"],
+  ["Saturated fat", 3.1, 0.77, "3.52"],
   ["Trans fat", 0, 0, "0.00"],
-  ["Sodium", 5.1, 1.28, "0.06", "mg"],
-  ["Calcium", 87, 21.75, "2.18", "mg"],
+  ["Sodium", 11.1, 2.78, "0.14", "mg"],
+  ["Calcium", 116, 29, "2.90", "mg"],
+  ["Vitamin E", 4.62, 1.15, "11.50", "mg"],
 ];
 
 const cell = "border-b border-dotted border-pine/35 px-1 py-2 text-right";
@@ -58,8 +60,9 @@ export default function Nutrition() {
           The <Marker>honest</Marker> numbers.
         </h2>
         <p className="max-w-[44ch]">
-          Approximate values. One serve is 25g: 10 serves in the 250g jar, 20 in the 500g jar. %RDA is per serve,
-          based on a 2,000 kcal/day diet as per FSSAI.
+          Approximate values. One serve is 25g: 10 serves in the 250g jar, 20 in the 500g jar. %RDA is per serve
+          for an average adult, based on a 2,000 kcal/day diet as per FSSAI. Your daily values may be higher or lower
+          depending on your energy needs.
         </p>
       </div>
 

@@ -398,7 +398,7 @@ select
   'Roasted bengal gram (22%), oats (9%), almonds, pumpkin seeds, cashew nuts, watermelon seeds, sunflower seeds, sucrose, white sesame seeds, pistachios, cardamom, cinnamon, dry ginger, nutmeg.',
   'Contains oats, almonds, cashew nuts, pistachios and sesame seeds.',
   jsonb_build_object('serving_size', '25g', 'servings', v.serves, 'per_100g',
-    '{"energy_kcal": 394.5, "protein_g": 14.4, "carbohydrates_g": 73.2, "total_sugar_g": 4.71, "added_sugar_g": 2.55, "dietary_fibre_g": 10.8, "total_fat_g": 4.91, "trans_fat_g": 0, "sodium_mg": 5.1, "calcium_mg": 87}'::jsonb),
+    '{"energy_kcal": 456.9, "protein_g": 18.94, "carbohydrates_g": 48.8, "total_sugar_g": 12.37, "added_sugar_g": 10.21, "dietary_fibre_g": 10.8, "total_fat_g": 22.91, "saturated_fat_g": 3.1, "trans_fat_g": 0, "sodium_mg": 11.1, "calcium_mg": 116, "vitamin_e_mg": 4.62}'::jsonb),
   'Store cool & dry. Close tightly.',
   'Vatsalya Super Foods Private Limited, Flat No. 104, 1st Floor, Shivam Elegant Apartment, Avas Vikas Colony, Sadar, Agra 282007, Uttar Pradesh, India',
   'With milk: add to milk and stir well. With breakfast: add to oats, porridge or yogurt. In smoothies: blend into smoothies or shakes. Delicious sweets: prepare mouth-watering sweets at home.'

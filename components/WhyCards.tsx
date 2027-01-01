@@ -28,9 +28,9 @@ function Stat({ value, unit, note }: { value: string; unit: string; note: string
 const CARDS: Card[] = [
   {
     chip: "High protein",
-    title: "14.4g protein in every 100g.",
-    body: "Roasted bengal gram leads the blend at 22%, backed by almonds, cashews and pistachios. That's 3.6g of protein in a single 25g serve.",
-    media: <Stat value="14.4" unit="g" note="protein / 100g" />,
+    title: "18.9g protein in every 100g.",
+    body: "Roasted bengal gram leads the blend at 22%, backed by almonds, cashews and pistachios. That's 4.7g of protein in a single 25g serve.",
+    media: <Stat value="18.9" unit="g" note="protein / 100g" />,
   },
   {
     chip: "High fibre",
