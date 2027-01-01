@@ -35,8 +35,8 @@ export default function Footer() {
         <div>
           <h3 className={heading}>Customer care</h3>
           <p>
-            <a className="inline-block py-1.5" href="tel:+915624021587">056240 21587</a>
-            <br />
+            <a className="inline-block py-1.5" href="tel:+9184399 05840">84399 05840</a>
+           
             <a className="inline-block py-1.5" href="mailto:care.vdn@gmail.com">care.vdn@gmail.com</a>
           </p>
           <ul className="mt-2.5 flex flex-wrap gap-x-5">
