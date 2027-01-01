@@ -115,7 +115,7 @@ export default function Hero({ prices, barPrices }: { prices: ReactNode; barPric
       >
         <div>
           <div className="js-fade mb-[22px] flex flex-wrap gap-2">
-            <Tag tone="milk">High protein</Tag>
+            <Tag tone="milk">No added colours</Tag>
             <Tag tone="milk">No preservatives</Tag>
           </div>
           <h1 className="grid gap-1.5">
@@ -138,7 +138,7 @@ export default function Hero({ prices, barPrices }: { prices: ReactNode; barPric
           <div className="js-fade mt-7 inline-flex items-center gap-3.5 rounded-2xl bg-butter px-[18px] py-3 font-mono text-xs leading-normal">
             <strong className="font-display text-[34px] leading-none font-normal">25g</strong>
             <span>
-              per serve · 98.6 kcal
+              per serve · 114.2 kcal
               <br />
               10 serves in 250g · 20 in 500g
             </span>
