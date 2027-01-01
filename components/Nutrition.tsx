@@ -19,7 +19,8 @@ const ROWS: [string, number, number, string, string?][] = [
   ["Vitamin E", 4.62, 1.15, "11.50", "mg"],
 ];
 
-const cell = "border-b border-dotted border-pine/35 px-1 py-2 text-right";
+const cell = "border-b border-dotted border-pine/35 px-1 py-2";
+const number = `${cell} text-right`;
 const dashed = "flex justify-between border-pine";
 
 export default function Nutrition() {
@@ -75,22 +76,22 @@ export default function Nutrition() {
           <thead>
             <tr className="text-[11px] uppercase tracking-[0.08em] text-teal">
               <th scope="col" className={`${cell} text-left`}>Nutrient</th>
-              <th scope="col" className={cell}>per 100g</th>
-              <th scope="col" className={cell}>per serve</th>
-              <th scope="col" className={cell}>%RDA</th>
+              <th scope="col" className={number}>per 100g</th>
+              <th scope="col" className={number}>per serve</th>
+              <th scope="col" className={number}>%RDA</th>
             </tr>
           </thead>
           <tbody>
             {ROWS.map(([name, per100, serve, rda, unit = "g"]) => (
               <tr key={name}>
                 <th scope="row" className={`${cell} text-left font-normal`}>{name}</th>
-                <td className={cell}>
+                <td className={number}>
                   <span data-count={per100}>{per100.toFixed(2)}</span> {unit}
                 </td>
-                <td className={cell}>
+                <td className={number}>
                   <span data-count={serve}>{serve.toFixed(2)}</span> {unit}
                 </td>
-                <td className={cell}>{rda}</td>
+                <td className={number}>{rda}</td>
               </tr>
             ))}
           </tbody>
