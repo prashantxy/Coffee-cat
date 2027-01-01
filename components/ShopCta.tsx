@@ -55,7 +55,8 @@ export default function ShopCta({ children }: { children: ReactNode }) {
         <div className="relative grid min-w-0 grid-cols-[minmax(0,1fr)] place-items-center">
           {/* Rotating discount badge */}
           <div
-            aria-label="Get 5% off now"
+            role="img"
+            aria-label="5% off your first order with code DADI5"
             className="absolute -top-[6%] left-0 z-[2] grid aspect-square w-[150px] -rotate-12 place-items-center rounded-full bg-maroon text-milk max-md:w-[110px]"
           >
             <svg viewBox="0 0 200 200" aria-hidden="true" className="absolute inset-0 animate-spin-slow">
@@ -63,7 +64,7 @@ export default function ShopCta({ children }: { children: ReactNode }) {
                 <path id="badge-circle" d="M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0" />
               </defs>
               <text className="fill-milk font-mono text-[15px] font-bold tracking-[0.14em]">
-                <textPath href="#badge-circle">GET 5% OFF NOW • GET 5% OFF NOW • </textPath>
+                <textPath href="#badge-circle">5% OFF WITH CODE DADI5 • FIRST ORDER • </textPath>
               </text>
             </svg>
             <span className="font-display text-[38px] max-md:text-[28px]">5%</span>
