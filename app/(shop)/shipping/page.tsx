@@ -33,7 +33,7 @@ export default function ShippingPage() {
         <p>Please check your address and phone number before you pay. To correct a mistake, contact us before the order ships.</p>
       </Section>
       <Section title="Damaged or missing parcels">
-        <p>Tell us within {POLICY.reportHours} hours of delivery. See <PolicyLink href="/refunds">refunds and cancellations</PolicyLink> for what happens next.</p>
+        <p>Tell us within {POLICY.reportHours} hours of delivery, with your order number and clear photos of the jar and the packaging.</p>
       </Section>
     </PolicyPage>
   );
