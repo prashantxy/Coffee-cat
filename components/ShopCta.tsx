@@ -57,7 +57,7 @@ export default function ShopCta({ children }: { children: ReactNode }) {
           <div
             role="img"
             aria-label="5% off your first order with code DADI5"
-            className="absolute -top-[6%] left-0 z-[2] grid aspect-square w-[150px] -rotate-12 place-items-center rounded-full bg-maroon text-milk max-md:w-[110px]"
+            className="absolute -top-[6%] left-0 z-[2] grid aspect-square w-[150px] -rotate-12 place-items-center rounded-full bg-maroon text-milk md:max-xl:-top-[18%] md:max-xl:w-[100px] max-md:w-[110px]"
           >
             <svg viewBox="0 0 200 200" aria-hidden="true" className="absolute inset-0 animate-spin-slow">
               <defs>
@@ -67,7 +67,7 @@ export default function ShopCta({ children }: { children: ReactNode }) {
                 <textPath href="#badge-circle">5% OFF WITH CODE DADI5 • FIRST ORDER • </textPath>
               </text>
             </svg>
-            <span className="font-display text-[38px] max-md:text-[28px]">5%</span>
+            <span className="font-display text-[38px] max-xl:text-[28px]">5%</span>
           </div>
           <JarPair className="js-jar will-change-transform h-[min(600px,72svh,44vw)] w-full drop-shadow-[0_30px_36px_rgb(0_0_0/0.45)] max-md:h-[min(420px,60svh)]" />
         </div>
