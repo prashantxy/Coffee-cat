@@ -70,7 +70,7 @@ export default function Hero({ prices, barPrices }: { prices: ReactNode; barPric
   return (
     <header ref={root} className="relative isolate min-h-svh overflow-hidden bg-cream">
       <div className="relative z-[3] flex flex-wrap justify-center gap-3.5 bg-maroon px-[clamp(16px,4vw,56px)] py-2 font-mono text-xs uppercase tracking-[0.12em] text-milk">
-        <span>Get 5% off your first jar of Daily Nourish.</span>
+        <span>Get 5% off your first order with code <strong>DADI5</strong></span>
         <span className="font-bold normal-case tabular-nums">{barPrices}</span>
         <a href="#shop" className="-my-2 py-2 font-bold">Shop now →</a>
       </div>
