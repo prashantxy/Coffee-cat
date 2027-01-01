@@ -127,8 +127,8 @@ Without Supabase settings the landing page still works, and the shop section sho
 | Backup prices shown when the database is unreachable | `LIST_PRICES` in `lib/store-config.ts` |
 | Coupons | `/admin/coupons` |
 | Delivery charge, free delivery limit, support contact | `lib/store-config.ts` |
-| Refund and delivery times on the policy pages | `POLICY` in `lib/store-config.ts` |
-| Policy wording | `app/(shop)/refunds`, `shipping`, `terms`, `privacy` |
+| Delivery times on the policy pages | `POLICY` in `lib/store-config.ts` |
+| Policy wording | `app/(shop)/shipping`, `terms`, `privacy` |
 | Colours | `app/globals.css` |
 | Email wording | `lib/email/templates.ts` |
 | Tables and database rules | `supabase/schema.sql`, then run it again |

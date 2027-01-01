@@ -24,8 +24,8 @@ export default function TermsPage() {
       <Section title="Coupons">
         <p>Coupons may have a minimum order, an end date or a limit on uses. They cannot be exchanged for cash.</p>
       </Section>
-      <Section title="Delivery, cancellations and refunds">
-        <p>See <PolicyLink href="/shipping">shipping</PolicyLink> and <PolicyLink href="/refunds">refunds and cancellations</PolicyLink>. Both are part of these terms.</p>
+      <Section title="Delivery">
+        <p>See <PolicyLink href="/shipping">shipping</PolicyLink>, which is part of these terms.</p>
       </Section>
       <Section title="Product and health information">
         <p>Daily Nourish contains oats, almonds, cashew nuts, pistachios and sesame seeds. Read the ingredients on the jar before eating, especially if you have an allergy.</p>

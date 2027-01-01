@@ -14,15 +14,13 @@ export const COMPANY = {
 
 /** Promises made to customers on the policy pages. Change `updated` whenever a policy changes. */
 export const POLICY = {
-  updated: "29 December 2026",
+  updated: "1 January 2027",
   /** To report a damaged, wrong or missing item after delivery. */
   reportHours: 48,
   /** Working days, from payment to handing over to the courier. */
   dispatchDays: "2",
   /** Working days with the courier. */
   deliveryDays: "5 to 7",
-  /** Working days for an approved refund to arrive. */
-  refundDays: "5 to 7",
 };
 
 /** Shown only when products cannot be loaded. Keep in step with /admin/products, which sets what customers pay. */
